@@ -1,6 +1,9 @@
 # Product Backlog — Catálogo Noventa Camisetas
 
-> Versión 1 (15/11/2026). Basada en `modelo-de-dominio.md` y el pedido del cliente.
+> Versión 2 (15/12/2026). Basada en `modelo-de-dominio.md` y el pedido del cliente.
+>
+> **Cambio de la versión 2**: el dueño edita el catálogo en el CRM (DeskcommCRM), que pasa a ser la
+> fuente de verdad. La página solo lo muestra. HU03, HU04 y HU05 pasan a Won't y se agrega HU07.
 
 ## Cómo leer este backlog
 
@@ -10,7 +13,7 @@
 - **Pantalla**: número del boceto en `docs/wireframes/`.
 - **TDD**: reglas de negocio que se escriben primero como test.
 - **Fuera de esta historia**: lo que esa historia no incluye, aunque esté relacionado.
-- **Plan**: las historias complejas (HU04) publican su plan de implementación en el issue antes de programar.
+- **Plan**: las historias complejas (HU07) publican su plan de implementación en el issue antes de programar.
 
 ---
 
@@ -22,14 +25,15 @@
 | HT02 | Esqueleto desplegado con Supabase | 1 | 990 Must | HT01 |
 | HU01 | Ver el catálogo de artículos | 1 | 950 Must | HT02 |
 | HU02 | Consultar un artículo por WhatsApp | 1 | 930 Must | HU01 |
-| HU03 | Iniciar sesión como dueño | 1 | 900 Must | HT02 |
-| HU04 | Cargar un artículo con nombre e imagen | 2 | 880 Must | HU03 |
-| HU05 | Marcar sin stock, editar y dar de baja | 1,5 | 850 Must | HU04 |
+| HU07 | Ver en la página el catálogo del CRM | ⚠️ | 900 Must | HU01, CRM en un servidor público |
 | HU06 | Buscar artículos por nombre | 0,5 | 400 Could | HU01 |
+| HU03 | Iniciar sesión como dueño | — | Won't | el dueño edita en el CRM |
+| HU04 | Cargar un artículo con nombre e imagen | — | Won't | el dueño edita en el CRM |
+| HU05 | Marcar sin stock, editar y dar de baja | — | Won't | el dueño edita en el CRM |
 | — | Carrito y pagos online | — | Won't | la venta es por WhatsApp |
 | — | Precios, talles y categorías | — | ⚠️ | pendiente con el cliente |
 
-**Totales**: Must 8 días · Could 0,5 · **Total 8,5 días**.
+**Totales**: Must 3,5 días + HU07 (⚠️ se estima cuando se decida cómo lee del CRM) · Could 0,5.
 
 ---
 
@@ -103,7 +107,34 @@
 
 **Fuera de esta historia**: guardar o contar las consultas.
 
+### HU07 · Ver en la página el catálogo del CRM
+**Como** dueño **quiero** editar el catálogo en el CRM **para** que la página se actualice sola, sin cargar
+los artículos dos veces.
+**Estimación**: ⚠️ · **Prioridad**: 900 Must · **Depende de**: HU01, el CRM en un servidor público (VPS)
+
+**Slice**: función de servidor que lee el catálogo del CRM con un token guardado como secreto ·
+`articulos.api.js` (`listarCatalogo`) lee de esa función · página Catálogo (`/`) sin cambios visibles.
+
+**Pruebas de aceptación**
+- El dueño cambia un producto en el CRM (nombre, foto o cantidad): el cambio se ve en la página.
+- Un producto inactivo en el CRM (`ativo = false`): no aparece.
+- Un producto que controla stock y tiene cantidad 0: aparece con "Sin stock".
+- El token del CRM no aparece en el navegador: ni en el código que descarga la página ni en sus pedidos.
+- La respuesta que recibe el navegador no trae el costo (`custo_cents`) ni otros datos internos.
+- Si el CRM no responde: se ve "No pudimos cargar el catálogo. Probá de nuevo en un rato."
+
+**TDD**: R8, convertir un producto del CRM en artículo del catálogo (`desdeProductoDelCrm`); se reutiliza R1.
+
+**Fuera de esta historia**: mostrar precios, talles o categorías (pendiente con el cliente); escribir en
+el CRM desde la página; contratar el servidor.
+
+**Plan**: antes de programar, publicar el plan en el issue. Primero hay que decidir cómo lee la función:
+hoy `GET /api/v1/products` del CRM no acepta token (la ruta no está en `lib/auth/public-paths.ts`) y pide
+un token de rol admin con `config:read`.
+
 ### HU03 · Iniciar sesión como dueño
+**Estado**: Won't (15/12/2026): el dueño edita el catálogo en el CRM, la página no tiene login.
+
 **Como** dueño **quiero** entrar a un panel con mi email y contraseña **para** administrar mis artículos sin que otro pueda hacerlo.
 **Estimación**: 1 · **Prioridad**: 900 Must · **Depende de**: HT02 · **Pantalla**: 05
 
@@ -121,6 +152,8 @@
 **Fuera de esta historia**: registro desde la web y recuperación de contraseña (el usuario se crea en el panel de Supabase).
 
 ### HU04 · Cargar un artículo con nombre e imagen
+**Estado**: Won't (15/12/2026): los artículos se cargan en el CRM.
+
 **Como** dueño **quiero** cargar un artículo con nombre y foto **para** que aparezca en el catálogo.
 **Estimación**: 2 · **Prioridad**: 880 Must · **Depende de**: HU03 · **Pantalla**: 06, 07
 
@@ -142,6 +175,8 @@
 **Plan**: antes de programar, publicar el plan de implementación en el issue (políticas RLS y Storage).
 
 ### HU05 · Marcar sin stock, editar y dar de baja
+**Estado**: Won't (15/12/2026): el stock, la edición y la baja se manejan en el CRM.
+
 **Como** dueño **quiero** marcar un artículo sin stock, cambiar su nombre o foto, o darlo de baja **para** que el catálogo muestre solo lo que tengo.
 **Estimación**: 1,5 · **Prioridad**: 850 Must · **Depende de**: HU04 · **Pantalla**: 06, 07, 08
 
