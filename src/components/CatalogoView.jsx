@@ -1,5 +1,6 @@
 import Header from './Header.jsx'
 import ArticuloCard from './ArticuloCard.jsx'
+import WhatsappFlotante from './WhatsappFlotante.jsx'
 
 export const EMPTY_MESSAGE = 'Por ahora no hay artículos cargados. Escribinos por WhatsApp.'
 export const ERROR_MESSAGE = 'No pudimos cargar el catálogo. Probá de nuevo en un rato.'
@@ -33,6 +34,7 @@ export default function CatalogoView({ status, articulos = [], numeroWhatsapp })
       <main className="catalogo">
         <Content status={status} articulos={articulos} numeroWhatsapp={numeroWhatsapp} />
       </main>
+      <WhatsappFlotante numeroWhatsapp={numeroWhatsapp} />
     </>
   )
 }

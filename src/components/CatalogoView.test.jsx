@@ -44,7 +44,7 @@ describe('CatalogoView', () => {
 
     expect(html).toContain(`href="${armarEnlaceConsulta('5493511234567', boca)}"`)
     expect(html).toContain(`href="${armarEnlaceConsulta('5493511234567', chelsea)}"`)
-    expect(html.match(/target="_blank" rel="noopener noreferrer"/g)).toHaveLength(2)
+    expect(html.match(/class="card__consultar" href="[^"]*" target="_blank" rel="noopener noreferrer"/g)).toHaveLength(2)
   })
 
   it('labels the button "Consultar" with stock and "¿Vuelve a entrar?" without stock', () => {
@@ -53,5 +53,15 @@ describe('CatalogoView', () => {
     expect(html.match(/>Consultar</g)).toHaveLength(1)
     expect(html.match(/>¿Vuelve a entrar\?</g)).toHaveLength(1)
     expect(html.indexOf('¿Vuelve a entrar?')).toBeGreaterThan(html.indexOf(chelsea.nombre))
+  })
+
+  // The empty and error messages invite to write by WhatsApp, so the floating button is in every state.
+  it.each(['loading', 'error', 'ready'])('shows the floating WhatsApp button with a general query (%s)', (status) => {
+    const html = render({ status, articulos: [] })
+    const enlaceGeneral = armarEnlaceConsulta('5493511234567')
+
+    expect(html.match(/class="whatsapp-flotante"/g)).toHaveLength(1)
+    expect(html).toContain(`href="${enlaceGeneral}"`)
+    expect(html).toContain('aria-label="Escribinos por WhatsApp"')
   })
 })

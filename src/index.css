@@ -47,6 +47,8 @@ body {
   max-width: 1200px;
   margin: 0 auto;
   padding: 16px;
+  /* Room at the bottom so the floating button never covers the last row of buttons. */
+  padding-bottom: 88px;
 }
 
 .catalogo__message {
@@ -66,9 +68,31 @@ body {
   list-style: none;
 }
 
+/* Floating WhatsApp button (general query) */
+
+.whatsapp-flotante {
+  position: fixed;
+  right: 16px;
+  bottom: 16px;
+  padding: 14px 20px;
+  border: 1px solid var(--color-bg);
+  border-radius: 999px;
+  background: var(--color-ivory);
+  color: var(--color-bg);
+  font-weight: 700;
+  text-decoration: none;
+  box-shadow: 0 4px 16px rgba(0, 0, 0, 0.5);
+}
+
+.whatsapp-flotante:focus-visible {
+  outline: 2px solid var(--color-ivory);
+  outline-offset: 3px;
+}
+
 @media (min-width: 900px) {
   .catalogo {
     padding: 24px;
+    padding-bottom: 96px;
   }
 
   .catalogo__grid {
