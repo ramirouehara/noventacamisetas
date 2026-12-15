@@ -1,8 +1,10 @@
 import { describe, it, expect } from 'vitest'
 import { renderToStaticMarkup } from 'react-dom/server'
 import CatalogoView, { EMPTY_MESSAGE, ERROR_MESSAGE } from './CatalogoView.jsx'
+import { armarEnlaceConsulta } from '../modules/whatsapp/whatsapp.rules.js'
 
-const render = (props) => renderToStaticMarkup(<CatalogoView {...props} />)
+// The number always exists in the app: step 5 (config) stops the page if it is missing.
+const render = (props) => renderToStaticMarkup(<CatalogoView numeroWhatsapp="5493511234567" {...props} />)
 
 const boca = { id: '1', nombre: 'Camiseta Boca Juniors titular', disponible: true, imagenUrl: 'https://cdn.test/boca.jpg' }
 const chelsea = { id: '2', nombre: 'Camiseta Chelsea alternativa negra', disponible: false, imagenUrl: 'https://cdn.test/chelsea.jpg' }
@@ -35,5 +37,21 @@ describe('CatalogoView', () => {
     expect(html.match(/Sin stock/g)).toHaveLength(1)
     expect(html.match(/card--sin-stock/g)).toHaveLength(1)
     expect(html.indexOf('card--sin-stock')).toBeGreaterThan(html.indexOf(boca.nombre))
+  })
+
+  it('gives each article a button that opens its WhatsApp query in a new tab', () => {
+    const html = render({ status: 'ready', articulos: [boca, chelsea] })
+
+    expect(html).toContain(`href="${armarEnlaceConsulta('5493511234567', boca)}"`)
+    expect(html).toContain(`href="${armarEnlaceConsulta('5493511234567', chelsea)}"`)
+    expect(html.match(/target="_blank" rel="noopener noreferrer"/g)).toHaveLength(2)
+  })
+
+  it('labels the button "Consultar" with stock and "¿Vuelve a entrar?" without stock', () => {
+    const html = render({ status: 'ready', articulos: [boca, chelsea] })
+
+    expect(html.match(/>Consultar</g)).toHaveLength(1)
+    expect(html.match(/>¿Vuelve a entrar\?</g)).toHaveLength(1)
+    expect(html.indexOf('¿Vuelve a entrar?')).toBeGreaterThan(html.indexOf(chelsea.nombre))
   })
 })

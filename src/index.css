@@ -80,6 +80,8 @@ body {
 /* Article card */
 
 .card {
+  display: flex;
+  flex-direction: column;
   height: 100%;
   border: 1px solid var(--color-line);
   border-radius: 8px;
@@ -121,6 +123,33 @@ body {
   font-weight: 500;
   line-height: 1.3;
   overflow-wrap: anywhere;
+  /* Pushes the button to the bottom, so buttons line up in a row even with names of different length. */
+  flex-grow: 1;
+}
+
+.card__consultar {
+  display: block;
+  margin: 0 12px 12px;
+  padding: 10px;
+  border: 1px solid var(--color-ivory);
+  border-radius: 6px;
+  background: var(--color-ivory);
+  color: var(--color-bg);
+  font-size: 0.9rem;
+  font-weight: 600;
+  text-align: center;
+  text-decoration: none;
+}
+
+.card__consultar:focus-visible {
+  outline: 2px solid var(--color-ivory);
+  outline-offset: 2px;
+}
+
+/* Out of stock: outlined button, like in wireframe 01. */
+.card--sin-stock .card__consultar {
+  background: transparent;
+  color: var(--color-ivory);
 }
 
 .card--sin-stock .card__photo img {
