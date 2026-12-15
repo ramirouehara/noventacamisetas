@@ -112,7 +112,7 @@
 los artículos dos veces.
 **Estimación**: ⚠️ · **Prioridad**: 900 Must · **Depende de**: HU01, el CRM en un servidor público (VPS)
 
-**Slice**: función de servidor que lee el catálogo del CRM con un token guardado como secreto ·
+**Slice**: servicio en el servidor (VPS) que lee el catálogo del CRM con un token guardado como secreto ·
 `articulos.api.js` (`listarCatalogo`) lee de esa función · página Catálogo (`/`) sin cambios visibles.
 
 **Pruebas de aceptación**
@@ -128,9 +128,12 @@ los artículos dos veces.
 **Fuera de esta historia**: mostrar precios, talles o categorías (pendiente con el cliente); escribir en
 el CRM desde la página; contratar el servidor.
 
-**Plan**: antes de programar, publicar el plan en el issue. Primero hay que decidir cómo lee la función:
-hoy `GET /api/v1/products` del CRM no acepta token (la ruta no está en `lib/auth/public-paths.ts`) y pide
-un token de rol admin con `config:read`.
+**Plan**: antes de programar, publicar el plan en el issue. Decidido (15/12/2026): el servicio lee
+`GET /api/v1/products` del CRM con un token de la organización Noventa, con rol admin y solo el scope
+`config:read` (lee la configuración, no escribe). La ruta ya acepta token
+(`lib/auth/portas-de-token/configuracao.ts`), así que no se modifica el CRM. `/api/mcp` no sirve: busca
+con un término y devuelve hasta 20 productos, no lista el catálogo. Se puede desarrollar en local (CRM
+y página en la Mac); el servidor hace falta para publicarla.
 
 ### HU03 · Iniciar sesión como dueño
 **Estado**: Won't (15/12/2026): el dueño edita el catálogo en el CRM, la página no tiene login.
