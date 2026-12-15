@@ -6,7 +6,7 @@ estilo aunque lo escriban personas distintas.
 ## El proyecto
 
 Catálogo web de **Noventa Camisetas** (artículos de fútbol, sobre todo camisetas). El dueño carga los
-artículos que tiene en stock con nombre e imagen; los visitantes ven los disponibles y, con el botón
+artículos en el CRM (DeskcommCRM), que es la fuente de verdad, y la página solo los muestra; los visitantes ven los disponibles y, con el botón
 **Consultar**, abren WhatsApp con un mensaje armado. La venta se cierra siempre por WhatsApp: no hay
 carrito ni pagos en la web.
 
@@ -28,7 +28,7 @@ Trabajamos con **Scrum** para organizarnos y **TDD** para las reglas de negocio.
   aunque parezca fácil.
 - Si se detecta una mejora, un error en otra parte o algo que falta, no se hace de paso: se propone
   crear un issue con la etiqueta `sugerencia`.
-- En las historias complejas (HU04), primero se escribe un plan de implementación para que el usuario
+- En las historias complejas (HU07), primero se escribe un plan de implementación para que el usuario
   lo revise y lo publique en el issue. Recién después se programa.
 - El usuario es el navigator: pasos chicos y explicar lo que se escribe. Si no lo entiende, no entra.
 
@@ -63,8 +63,8 @@ Cuando diga **"seguimos con la HU02"**:
 | Pieza | Tecnología |
 |---|---|
 | Interfaz | React + Vite, JavaScript (sin TypeScript) |
-| Datos | Supabase: Postgres (tabla `articulos`), Storage (bucket `articulos` para las fotos) y Auth (login del dueño) |
-| Seguridad | Row Level Security: cualquiera lee los artículos no dados de baja (con y sin stock); solo el dueño (`auth.uid()` igual a su id) crea, edita o da de baja. Registro de usuarios desactivado en Supabase |
+| Datos | Supabase: Postgres (tabla `articulos`), Storage (bucket `articulos` para las fotos). Desde HU07 el catálogo se lee del CRM |
+| Seguridad | Row Level Security: cualquiera lee los artículos no dados de baja (con y sin stock); nadie escribe desde la web. El token del CRM vive solo en una función de servidor, nunca en el navegador |
 | Tests | Vitest |
 | Despliegue | Render, sitio estático (`dist/`). Dos servicios: staging despliega `dev` y producción despliega `main` |
 
@@ -76,7 +76,7 @@ noventacamisetas/
 ├── public/                 archivos estáticos servidos tal cual (logo optimizado, favicon)
 ├── src/
 │   ├── main.jsx            punto de entrada
-│   ├── App.jsx             rutas: catálogo público (/) y panel del dueño (/admin)
+│   ├── App.jsx             catálogo público (/)
 │   ├── lib/supabase.js     cliente de Supabase compartido
 │   ├── pages/              una página por pantalla
 │   ├── components/         componentes reutilizables
@@ -88,7 +88,7 @@ noventacamisetas/
 └── docs/                   modelo de dominio e historias
 ```
 
-Módulos: `articulos`, `whatsapp`, `auth`.
+Módulos: `articulos`, `whatsapp`.
 
 ## Comandos
 
