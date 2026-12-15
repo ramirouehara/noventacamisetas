@@ -1,10 +1,11 @@
 import Header from './Header.jsx'
 import ArticuloCard from './ArticuloCard.jsx'
+import WhatsappFlotante from './WhatsappFlotante.jsx'
 
 export const EMPTY_MESSAGE = 'Por ahora no hay artículos cargados. Escribinos por WhatsApp.'
 export const ERROR_MESSAGE = 'No pudimos cargar el catálogo. Probá de nuevo en un rato.'
 
-function Content({ status, articulos }) {
+function Content({ status, articulos, numeroWhatsapp }) {
   if (status === 'loading') {
     return <p className="catalogo__message" aria-busy="true">Cargando artículos…</p>
   }
@@ -18,7 +19,7 @@ function Content({ status, articulos }) {
     <ul className="catalogo__grid">
       {articulos.map((articulo) => (
         <li key={articulo.id}>
-          <ArticuloCard articulo={articulo} />
+          <ArticuloCard articulo={articulo} numeroWhatsapp={numeroWhatsapp} />
         </li>
       ))}
     </ul>
@@ -26,13 +27,14 @@ function Content({ status, articulos }) {
 }
 
 // Presentational: renders whatever state it receives, so every state can be tested without Supabase.
-export default function CatalogoView({ status, articulos = [] }) {
+export default function CatalogoView({ status, articulos = [], numeroWhatsapp }) {
   return (
     <>
       <Header />
       <main className="catalogo">
-        <Content status={status} articulos={articulos} />
+        <Content status={status} articulos={articulos} numeroWhatsapp={numeroWhatsapp} />
       </main>
+      <WhatsappFlotante numeroWhatsapp={numeroWhatsapp} />
     </>
   )
 }

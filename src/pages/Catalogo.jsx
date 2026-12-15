@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react'
 import { listarCatalogo } from '../modules/articulos/articulos.api.js'
+import { numeroWhatsapp } from '../lib/whatsapp.js'
 import CatalogoView from '../components/CatalogoView.jsx'
 
 // Container: loads the catalog and hands the current state to the view.
@@ -19,5 +20,5 @@ export default function Catalogo() {
     }
   }, [])
 
-  return <CatalogoView status={state.status} articulos={state.articulos} />
+  return <CatalogoView status={state.status} articulos={state.articulos} numeroWhatsapp={numeroWhatsapp} />
 }

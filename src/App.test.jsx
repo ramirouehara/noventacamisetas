@@ -6,6 +6,7 @@ import App from './App.jsx'
 vi.mock('./modules/articulos/articulos.api.js', () => ({
   listarCatalogo: vi.fn(() => new Promise(() => {})),
 }))
+vi.mock('./lib/whatsapp.js', () => ({ numeroWhatsapp: '5493511234567' }))
 
 describe('App', () => {
   it('opens on the catalog with the store name and logo', () => {
