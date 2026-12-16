@@ -233,7 +233,8 @@ body {
 .catalogo__grid {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 12px;
+  /* Cards almost touching: the page background shows through as a thin dark line between them. */
+  gap: 2px;
   margin: 0;
   padding: 0;
   list-style: none;
@@ -247,23 +248,19 @@ body {
 
   .catalogo__grid {
     grid-template-columns: repeat(4, minmax(0, 1fr));
-    gap: 24px;
   }
 }
 
 /* Article card */
 
 .card {
-  --chamfer: 28px;
   --ease-out: cubic-bezier(0.2, 0.8, 0.2, 1);
 
   display: flex;
   flex-direction: column;
   height: 100%;
+  /* No border: the card stands out by being one step lighter than the page. */
   background: var(--color-surface);
-  /* The signature: the top right corner cut on a steep diagonal, like the stroke of the logo's "N".
-     No border (clip-path would cut it on the diagonal): the card stands out by being one step lighter. */
-  clip-path: polygon(0 0, calc(100% - var(--chamfer)) 0, 100% calc(var(--chamfer) * 1.6), 100% 100%, 0 100%);
 }
 
 .card__photo {
