@@ -12,8 +12,9 @@ function crearAzar(semilla) {
 
 const entre = crearAzar(90)
 
-// Small "N" scattered over the screen. On a phone only the first ones are shown (see index.css).
-const CAMPO = Array.from({ length: 160 }, () => ({
+// Small "N" scattered over the background, which is 1.5 screens tall (see index.css): 160 per screen.
+// On a phone only the first ones are shown.
+const CAMPO = Array.from({ length: 240 }, () => ({
   left: `${entre(-5, 100).toFixed(1)}%`,
   top: `${entre(-5, 100).toFixed(1)}%`,
   width: `${entre(28, 150).toFixed(0)}px`,
@@ -22,9 +23,10 @@ const CAMPO = Array.from({ length: 160 }, () => ({
 }))
 
 // A few huge stretched "N": [left %, top %, width px, rotation deg, horizontal stretch].
+// The top is measured on the 1.5-screen background, so they fall inside the visible screen.
 const GIGANTES = {
-  desktop: [[-12, 8, 900, -8, 1.9], [48, 34, 1100, 6, 1.6], [6, 62, 800, 14, 2.2], [62, -6, 600, -18, 1.4]],
-  celular: [[-30, 6, 420, -8, 1.9], [20, 38, 520, 8, 1.6], [-20, 70, 400, 14, 2.1]],
+  desktop: [[-12, 22, 900, -8, 1.9], [48, 39, 1100, 6, 1.6], [6, 58, 800, 14, 2.2], [62, 13, 600, -18, 1.4]],
+  celular: [[-30, 21, 420, -8, 1.9], [20, 42, 520, 8, 1.6], [-20, 63, 400, 14, 2.1]],
 }
 
 const estiloGigante = ([left, top, width, giro, estirado]) => ({
