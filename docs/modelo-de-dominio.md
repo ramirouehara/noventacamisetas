@@ -84,3 +84,4 @@ El número sale de la variable `VITE_WHATSAPP_NUMERO`.
 | R5 | El mensaje de consulta va codificado en la URL. Artículo disponible: `Hola! Quiero consultar por: <nombre del artículo>`. Artículo sin stock: `Hola! ¿Te vuelve a entrar <nombre del artículo>?`. | `whatsapp.rules.js` |
 | R6 | La página solo lee: nadie crea, edita ni da de baja artículos desde la web. Cualquiera lee los artículos no dados de baja. | Políticas RLS (solo `select`) |
 | R8 | Un producto del CRM se muestra solo si está activo (`ativo`). Está disponible si no controla stock o si su cantidad es mayor que 0 (la misma regla que usa el bot). El token del CRM nunca llega al navegador. | Función de servidor + `articulos.rules.js` |
+| R9 | La portada resume el catálogo: cuántos artículos hay y cuántos tienen stock, en singular o plural (ej. `12 artículos · 9 con stock`, `1 artículo · 1 con stock`). Se calcula, no se guarda. | `articulos.rules.js` |

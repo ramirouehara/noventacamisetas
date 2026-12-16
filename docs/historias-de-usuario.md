@@ -26,6 +26,7 @@
 | HU01 | Ver el catálogo de artículos | 1 | 950 Must | HT02 |
 | HU02 | Consultar un artículo por WhatsApp | 1 | 930 Must | HU01 |
 | HU07 | Ver en la página el catálogo del CRM | ⚠️ | 900 Must | HU01, CRM en un servidor público |
+| HU08 | Ver el catálogo con la identidad de la marca | 1 | 600 Should | HU01, HU02 |
 | HU06 | Buscar artículos por nombre | 0,5 | 400 Could | HU01 |
 | HU03 | Iniciar sesión como dueño | — | Won't | el dueño edita en el CRM |
 | HU04 | Cargar un artículo con nombre e imagen | — | Won't | el dueño edita en el CRM |
@@ -33,7 +34,7 @@
 | — | Carrito y pagos online | — | Won't | la venta es por WhatsApp |
 | — | Precios, talles y categorías | — | ⚠️ | pendiente con el cliente |
 
-**Totales**: Must 3,5 días + HU07 (⚠️ se estima cuando se decida cómo lee del CRM) · Could 0,5.
+**Totales**: Must 3,5 días + HU07 (⚠️ se estima cuando se decida cómo lee del CRM) · Should 1 · Could 0,5.
 
 ---
 
@@ -135,6 +136,27 @@ activos, sin precio ni costo, con el link temporal de la foto (el bucket de foto
 `GET /api/v1/products` devuelve rutas, no links). `/api/mcp` no sirve: busca con un término y devuelve
 hasta 20 productos, no lista el catálogo. Se puede desarrollar en local (CRM
 y página en la Mac); el servidor hace falta para publicarla.
+
+### HU08 · Ver el catálogo con la identidad de la marca
+**Como** visitante **quiero** ver el catálogo con una identidad visual cuidada **para** confiar en la tienda y encontrar rápido qué consultar.
+**Estimación**: 1 · **Prioridad**: 600 Should · **Depende de**: HU01, HU02
+
+**Slice**: `src/index.css` (colores, letras, tarjetas, animación) · `index.html` (fuentes) · `Header` y portada · `ArticuloCard` · `articulos.rules.js` (`resumirCatalogo`).
+
+**Dirección**: la referencia editorial de ropa urbana, en negro. Fondo casi negro, marfil del logo, títulos grandes en Big Shoulders Display, texto en Host Grotesk y datos entre corchetes en JetBrains Mono. Tarjetas con una esquina cortada en el ángulo de la "N" del logo y una textura de aerosol tenue detrás del título. Sin verde.
+
+**Pruebas de aceptación**
+- Se conserva el logo y la paleta es solo negro y marfil, sin otros colores.
+- La portada muestra el título y el resumen del catálogo: con 12 artículos y 9 con stock se lee `[ 12 artículos · 9 con stock ]`; con 1 artículo, `[ 1 artículo · 1 con stock ]`.
+- Cada tarjeta tiene la esquina cortada; un artículo sin stock muestra `[ Sin stock ]`, foto atenuada y el botón "¿Vuelve a entrar?".
+- Al cargar, las tarjetas entran una sola vez en cascada en menos de medio segundo; con "reducir movimiento" activado no hay animación y todo se ve igual.
+- Al pasar el mouse por una tarjeta, la foto hace un zoom leve y el botón se invierte; con teclado, el foco se ve claro.
+- En el celular la grilla sigue en dos columnas y sin scroll horizontal.
+- Los mensajes de carga, vacío y error siguen iguales.
+
+**TDD**: resumen del catálogo, total y con stock, en singular o plural (`resumirCatalogo`).
+
+**Fuera de esta historia**: pie de página, filtros, búsqueda (HU06), precios y talles, la foto que no carga de un artículo del CRM.
 
 ### HU03 · Iniciar sesión como dueño
 **Estado**: Won't (15/12/2026): el dueño edita el catálogo en el CRM, la página no tiene login.

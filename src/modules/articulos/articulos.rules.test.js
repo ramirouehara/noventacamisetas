@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest'
-import { desdeProductoDelCrm, ordenarCatalogo } from './articulos.rules.js'
+import { desdeProductoDelCrm, ordenarCatalogo, resumirCatalogo } from './articulos.rules.js'
 
 const articulo = (nombre, { disponible = true, creado_en, baja_en = null }) => ({
   nombre,
@@ -92,5 +92,24 @@ describe('desdeProductoDelCrm (R8)', () => {
 
     expect(articulo).not.toHaveProperty('custo_cents')
     expect(articulo).not.toHaveProperty('preco_cents')
+  })
+})
+
+describe('resumirCatalogo (R9)', () => {
+  const conStock = { disponible: true }
+  const sinStock = { disponible: false }
+
+  it('counts all the articles and the ones with stock, in plural', () => {
+    const articulos = [...Array(9).fill(conStock), ...Array(3).fill(sinStock)]
+
+    expect(resumirCatalogo(articulos)).toBe('12 artículos · 9 con stock')
+  })
+
+  it('uses the singular for a single article', () => {
+    expect(resumirCatalogo([conStock])).toBe('1 artículo · 1 con stock')
+  })
+
+  it('says 0 with stock when every article is out of stock', () => {
+    expect(resumirCatalogo([sinStock, sinStock])).toBe('2 artículos · 0 con stock')
   })
 })

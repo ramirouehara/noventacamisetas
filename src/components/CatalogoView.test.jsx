@@ -55,6 +55,24 @@ describe('CatalogoView', () => {
     expect(html.indexOf('¿Vuelve a entrar?')).toBeGreaterThan(html.indexOf(chelsea.nombre))
   })
 
+  it('shows the cover with the catalog summary when there are articles', () => {
+    const html = render({ status: 'ready', articulos: [boca, chelsea] })
+
+    expect(html).toContain('class="portada"')
+    expect(html).toContain('[ 2 artículos · 1 con stock ]')
+  })
+
+  it.each(['loading', 'error'])('shows the cover without a summary while there is no catalog (%s)', (status) => {
+    const html = render({ status, articulos: [] })
+
+    expect(html).toContain('class="portada"')
+    expect(html).not.toContain('con stock')
+  })
+
+  it('shows the cover without a summary when the catalog is empty', () => {
+    expect(render({ status: 'ready', articulos: [] })).not.toContain('con stock')
+  })
+
   // The empty and error messages invite to write by WhatsApp, so the floating button is in every state.
   it.each(['loading', 'error', 'ready'])('shows the floating WhatsApp button with a general query (%s)', (status) => {
     const html = render({ status, articulos: [] })
