@@ -71,9 +71,45 @@ body {
 /* Cover */
 
 .portada {
+  position: relative;
+  /* The spray "90" is bigger than the cover: cut it at the edges instead of widening the page. */
+  overflow: hidden;
   padding: 40px 0 28px;
   margin-bottom: 24px;
   border-bottom: 1px solid var(--color-line);
+}
+
+/* The brand's "90" (noventa) as faint spray paint behind the title: blurred, and speckled by a
+   noise mask (an inline SVG, so no extra request). Decoration only: no alt text, no pointer,
+   never animated. */
+.portada::before {
+  content: '90' / '';
+  position: absolute;
+  top: 50%;
+  right: -0.04em;
+  z-index: 0;
+  font-family: var(--font-display);
+  /* Bigger than the cover on purpose: cropped, like a tag sprayed across the wall. */
+  font-size: clamp(15rem, 48vw, 36rem);
+  font-weight: 900;
+  line-height: 0.8;
+  letter-spacing: -0.06em;
+  color: var(--color-ivory);
+  opacity: 0.09;
+  filter: blur(4px);
+  transform: translateY(-50%) rotate(-6deg);
+  pointer-events: none;
+  -webkit-mask-image: var(--spray);
+  mask-image: var(--spray);
+  -webkit-mask-size: 180px;
+  mask-size: 180px;
+  --spray: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 1 0 0 0 0 1 0 0 0 0 1 0 0 0 2.4 -0.9'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+}
+
+/* Everything in the cover sits above the spray. */
+.portada > * {
+  position: relative;
+  z-index: 1;
 }
 
 .portada__titulo {
