@@ -34,6 +34,12 @@ body {
   background: var(--color-bg);
 }
 
+/* The spray "90" sticks out of the cover: cut it at the page edges instead of widening the page.
+   clip (not hidden) keeps the header sticky. */
+#root {
+  overflow-x: clip;
+}
+
 /* Header */
 
 /* Stays on top while scrolling, so "Consultar" is always one tap away. */
@@ -59,11 +65,14 @@ body {
 
 .header__consultar {
   flex-shrink: 0;
-  padding: 9px 14px;
+  /* 44 px high (42 + the border): easy to hit with a thumb. Line height, not flex, so the space
+     before "por WhatsApp" stays. */
+  padding: 0 16px;
+  line-height: 42px;
   border: 1px solid var(--color-ivory);
   background: var(--color-ivory);
   color: var(--color-bg);
-  font-size: 0.75rem;
+  font-size: 0.8125rem;
   font-weight: 600;
   letter-spacing: 0.04em;
   text-transform: uppercase;
@@ -123,6 +132,9 @@ body {
 /* Catalog */
 
 .catalogo {
+  /* Above the fixed N background. */
+  position: relative;
+  z-index: 1;
   max-width: 1200px;
   margin: 0 auto;
   padding: 16px;
@@ -133,8 +145,6 @@ body {
 
 .portada {
   position: relative;
-  /* The spray "90" is bigger than the cover: cut it at the edges instead of widening the page. */
-  overflow: hidden;
   padding: 40px 0 28px;
   margin-bottom: 24px;
   border-bottom: 1px solid var(--color-line);
@@ -150,7 +160,7 @@ body {
   right: -0.04em;
   z-index: 0;
   font-family: var(--font-display);
-  /* Bigger than the cover on purpose: cropped, like a tag sprayed across the wall. */
+  /* Bigger than the cover on purpose, but whole: it spills over the edges like a tag on a wall. */
   font-size: clamp(15rem, 48vw, 36rem);
   font-weight: 900;
   line-height: 0.8;
@@ -202,18 +212,8 @@ body {
 
 .portada__pie {
   display: flex;
-  flex-wrap: wrap;
-  align-items: baseline;
-  justify-content: space-between;
-  gap: 8px 24px;
+  justify-content: flex-end;
   margin-top: 24px;
-}
-
-.portada__resumen {
-  margin: 0;
-  font-family: var(--font-mono);
-  font-size: 0.8rem;
-  letter-spacing: 0.02em;
 }
 
 .portada__bajada {
@@ -231,6 +231,9 @@ body {
 }
 
 .catalogo__grid {
+  /* Above the spray "90", which spills down from the cover. */
+  position: relative;
+  z-index: 1;
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
   /* Cards almost touching: the page background shows through as a thin dark line between them. */
@@ -248,6 +251,15 @@ body {
 
   .catalogo__grid {
     grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+
+  /* On a wide screen the title stands alone: the "90" is only for phones. */
+  .portada::before {
+    content: none;
+  }
+
+  .portada__pie {
+    padding-right: 20px;
   }
 }
 
@@ -285,7 +297,7 @@ body {
   padding: 3px 6px;
   background: var(--color-bg);
   font-family: var(--font-mono);
-  font-size: 0.7rem;
+  font-size: 0.8125rem;
   letter-spacing: 0.02em;
 }
 
@@ -293,7 +305,7 @@ body {
   margin: 0;
   padding: 14px 14px 16px;
   font-family: var(--font-mono);
-  font-size: 0.78rem;
+  font-size: 0.8125rem;
   font-weight: 500;
   line-height: 1.45;
   letter-spacing: 0.01em;
@@ -308,7 +320,8 @@ body {
   align-items: center;
   justify-content: space-between;
   margin: 0 14px 14px;
-  padding: 11px 12px;
+  min-height: 44px;
+  padding: 0 12px;
   border: 1px solid var(--color-ivory);
   background: var(--color-ivory);
   color: var(--color-bg);
@@ -398,5 +411,69 @@ body {
   .portada__titulo,
   .catalogo__grid > li {
     animation: none;
+  }
+}
+
+/* Page background: the logo's "N" deformed and blurred, with a faint grain (FondoN.jsx).
+   Fixed behind the screen and never animated. */
+
+.fondo-n {
+  position: fixed;
+  inset: 0;
+  z-index: 0;
+  overflow: hidden;
+  pointer-events: none;
+}
+
+.fondo-n__defs {
+  position: absolute;
+}
+
+.fondo-n__capa {
+  position: absolute;
+  inset: -5%;
+}
+
+.fondo-n__capa--chica {
+  filter: blur(3px);
+}
+
+.fondo-n__capa--grande {
+  inset: -10%;
+  filter: blur(12px);
+}
+
+.fondo-n__liquido {
+  position: absolute;
+  inset: 0;
+  filter: url(#fondo-n-liquido);
+}
+
+.fondo-n__n {
+  position: absolute;
+  display: block;
+  height: auto;
+}
+
+/* Barely there: 4% of a fine white noise. */
+.fondo-n__grano {
+  position: absolute;
+  inset: 0;
+  opacity: 0.04;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='240' height='240'%3E%3Cfilter id='g'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 1 0 0 0 0 1 0 0 0 0 1 0 0 0 1.6 -0.55'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23g)'/%3E%3C/svg%3E");
+  background-size: 240px;
+}
+
+/* A phone shows fewer small "N" and its own set of huge ones. */
+@media (max-width: 899px) {
+  .fondo-n__capa--chica .fondo-n__n:nth-child(n + 91),
+  .fondo-n__gigante--desktop {
+    display: none;
+  }
+}
+
+@media (min-width: 900px) {
+  .fondo-n__gigante--celular {
+    display: none;
   }
 }
