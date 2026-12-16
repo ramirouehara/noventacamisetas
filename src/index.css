@@ -34,6 +34,12 @@ body {
   background: var(--color-bg);
 }
 
+/* No bounce past the ends of the page: Safari cuts the fixed N background at the window, so the
+   bounce would open a strip without "N". */
+html {
+  overscroll-behavior-y: none;
+}
+
 /* The spray "90" sticks out of the cover: cut it at the page edges instead of widening the page.
    clip (not hidden) keeps the header sticky. */
 #root {
@@ -523,6 +529,7 @@ body {
 
 @media (prefers-reduced-motion: reduce) {
   .portada__linea,
+  .fondo-n__capa,
   .catalogo__grid > li {
     animation: none;
   }
@@ -548,6 +555,8 @@ body {
 .fondo-n__capa {
   position: absolute;
   inset: -5%;
+  /* The "N" are drawn after the title's entrance (FondoN.jsx): they fade in instead of popping. */
+  animation: aparecer 900ms ease-out both;
 }
 
 .fondo-n__capa--chica {

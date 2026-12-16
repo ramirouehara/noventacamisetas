@@ -1,3 +1,5 @@
+import { useEffect, useState } from 'react'
+
 // Decorative page background: the logo's "N" many times, deformed, blurred and with a faint grain.
 // It stays fixed behind the screen, so the browser draws it once and scrolling does not repaint it.
 
@@ -37,7 +39,18 @@ const estiloGigante = ([left, top, width, giro, estirado]) => ({
   transform: `rotate(${giro}deg) scaleX(${estirado}) skewX(-12deg)`,
 })
 
+// Wait for the title's entrance (600ms in index.css) before drawing the "N": Safari takes long to
+// paint hundreds of filtered images, and that first paint would arrive after the entrance ended.
+const ESPERA_MS = 650
+
 export default function FondoN() {
+  const [listo, setListo] = useState(false)
+
+  useEffect(() => {
+    const espera = setTimeout(() => setListo(true), ESPERA_MS)
+    return () => clearTimeout(espera)
+  }, [])
+
   return (
     <div className="fondo-n" aria-hidden="true">
       {/* Liquid look: a slow noise bends the edges of every "N", like seen through wet glass. */}
@@ -48,24 +61,28 @@ export default function FondoN() {
         </filter>
       </svg>
       {/* The blur goes on each layer and the liquid filter on each "N" (see index.css). */}
-      <div className="fondo-n__capa fondo-n__capa--chica">
-        {CAMPO.map((estilo, posicion) => (
-          <img key={posicion} className="fondo-n__n" src="/logo.png" alt="" style={estilo} />
-        ))}
-      </div>
-      <div className="fondo-n__capa fondo-n__capa--grande">
-        {Object.entries(GIGANTES).map(([tamano, gigantes]) =>
-          gigantes.map((gigante, posicion) => (
-            <img
-              key={`${tamano}-${posicion}`}
-              className={`fondo-n__n fondo-n__gigante--${tamano}`}
-              src="/logo.png"
-              alt=""
-              style={estiloGigante(gigante)}
-            />
-          )),
-        )}
-      </div>
+      {listo && (
+        <>
+          <div className="fondo-n__capa fondo-n__capa--chica">
+            {CAMPO.map((estilo, posicion) => (
+              <img key={posicion} className="fondo-n__n" src="/logo.png" alt="" style={estilo} />
+            ))}
+          </div>
+          <div className="fondo-n__capa fondo-n__capa--grande">
+            {Object.entries(GIGANTES).map(([tamano, gigantes]) =>
+              gigantes.map((gigante, posicion) => (
+                <img
+                  key={`${tamano}-${posicion}`}
+                  className={`fondo-n__n fondo-n__gigante--${tamano}`}
+                  src="/logo.png"
+                  alt=""
+                  style={estiloGigante(gigante)}
+                />
+              )),
+            )}
+          </div>
+        </>
+      )}
       <div className="fondo-n__grano" />
     </div>
   )
