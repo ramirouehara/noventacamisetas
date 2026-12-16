@@ -223,6 +223,39 @@ body {
   line-height: 1.5;
 }
 
+/* Loading: the logo's "N" turning on itself, like a coin. With reduced motion it stays still. */
+.catalogo__cargando {
+  display: flex;
+  justify-content: center;
+}
+
+.catalogo__cargando-logo {
+  width: 64px;
+  height: auto;
+  animation: girar 1.4s cubic-bezier(0.65, 0, 0.35, 1) infinite;
+}
+
+@keyframes girar {
+  to {
+    transform: perspective(400px) rotateY(360deg);
+  }
+}
+
+.catalogo__cargando-texto {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .catalogo__cargando-logo {
+    animation: none;
+  }
+}
+
 .catalogo__grid {
   /* Above the spray "90", which spills down from the cover. */
   position: relative;
@@ -439,7 +472,7 @@ body {
   }
 }
 
-/* Entrance: one moment, once, on load. The title, then the cards in order (--i), each rising 8px.
+/* Entrance: one moment, on every load. The title, then the cards in order (--i), each rising 8px.
    Only opacity and transform. With reduced motion everything just appears. */
 
 @keyframes entrar {
@@ -449,8 +482,37 @@ body {
   }
 }
 
-.portada__titulo {
-  animation: entrar 420ms cubic-bezier(0.16, 1, 0.3, 1) both;
+/* Title: the two lines slide in from opposite sides and meet in place, "CAMISETAS" from the left
+   and "DE FUTBOL" from the right. The page cuts them at its edges (#root), so no side scroll.
+   The fade runs on its own, evenly from 0 to full over the whole entrance, so it is seen. */
+@keyframes desde-izquierda {
+  from {
+    transform: translateX(-30vw);
+  }
+}
+
+@keyframes desde-derecha {
+  from {
+    transform: translateX(30vw);
+  }
+}
+
+@keyframes aparecer {
+  from {
+    opacity: 0;
+  }
+}
+
+.portada__linea--arriba {
+  animation:
+    desde-izquierda 600ms cubic-bezier(0.16, 1, 0.3, 1) both,
+    aparecer 600ms linear both;
+}
+
+.portada__linea--abajo {
+  animation:
+    desde-derecha 600ms cubic-bezier(0.16, 1, 0.3, 1) both,
+    aparecer 600ms linear both;
 }
 
 .catalogo__grid > li {
@@ -460,7 +522,7 @@ body {
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .portada__titulo,
+  .portada__linea,
   .catalogo__grid > li {
     animation: none;
   }
