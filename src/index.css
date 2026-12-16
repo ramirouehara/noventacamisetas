@@ -335,3 +335,30 @@ body {
     transform: none;
   }
 }
+
+/* Entrance: one moment, once, on load. The title, then the cards in order (--i), each rising 8px.
+   Only opacity and transform. With reduced motion everything just appears. */
+
+@keyframes entrar {
+  from {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+}
+
+.portada__titulo {
+  animation: entrar 420ms cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+
+.catalogo__grid > li {
+  animation: entrar 360ms cubic-bezier(0.16, 1, 0.3, 1) both;
+  /* 40ms between cards, capped at the 8th, so a long catalog never waits. */
+  animation-delay: calc(80ms + min(var(--i, 0), 8) * 40ms);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .portada__titulo,
+  .catalogo__grid > li {
+    animation: none;
+  }
+}

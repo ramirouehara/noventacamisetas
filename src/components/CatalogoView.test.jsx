@@ -55,6 +55,13 @@ describe('CatalogoView', () => {
     expect(html.indexOf('¿Vuelve a entrar?')).toBeGreaterThan(html.indexOf(chelsea.nombre))
   })
 
+  it('gives each card its position, so the entrance can cascade in order', () => {
+    const html = render({ status: 'ready', articulos: [boca, chelsea] })
+
+    expect(html).toContain('<li style="--i:0">')
+    expect(html).toContain('<li style="--i:1">')
+  })
+
   it('shows the cover with the catalog summary when there are articles', () => {
     const html = render({ status: 'ready', articulos: [boca, chelsea] })
 

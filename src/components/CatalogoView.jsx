@@ -19,8 +19,9 @@ function Content({ status, articulos, numeroWhatsapp }) {
   }
   return (
     <ul className="catalogo__grid">
-      {articulos.map((articulo) => (
-        <li key={articulo.id}>
+      {articulos.map((articulo, posicion) => (
+        // --i: the card's position, used by the CSS to stagger the entrance.
+        <li key={articulo.id} style={{ '--i': posicion }}>
           <ArticuloCard articulo={articulo} numeroWhatsapp={numeroWhatsapp} />
         </li>
       ))}
