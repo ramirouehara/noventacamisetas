@@ -23,13 +23,3 @@ export function desdeProductoDelCrm(producto) {
     baja_en: null,
   }
 }
-
-// R9: the catalog summary shown on the cover, e.g. "12 artículos · 9 con stock".
-// It is calculated from the articles every time, never stored.
-export function resumirCatalogo(articulos) {
-  const total = articulos.length
-  const conStock = articulos.filter((a) => a.disponible).length
-  const palabra = total === 1 ? 'artículo' : 'artículos'
-
-  return `${total} ${palabra} · ${conStock} con stock`
-}
