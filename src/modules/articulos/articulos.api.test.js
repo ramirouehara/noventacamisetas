@@ -1,51 +1,35 @@
-import { describe, it, expect, vi, beforeEach } from 'vitest'
-import { supabase } from '../../lib/supabase.js'
+import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest'
 import { listarCatalogo } from './articulos.api.js'
 
-vi.mock('../../lib/supabase.js', () => ({
-  supabase: { from: vi.fn(), storage: { from: vi.fn() } },
-}))
+vi.mock('../../lib/catalogo.js', () => ({ catalogoUrl: 'https://servicio.test' }))
 
-const select = vi.fn()
-const getPublicUrl = vi.fn((path) => ({ data: { publicUrl: `https://cdn.test/articulos/${path}` } }))
+const fetch = vi.fn()
 
 beforeEach(() => {
-  vi.clearAllMocks()
-  supabase.from.mockReturnValue({ select })
-  supabase.storage.from.mockReturnValue({ getPublicUrl })
+  vi.stubGlobal('fetch', fetch)
 })
 
+afterEach(() => {
+  vi.unstubAllGlobals()
+  vi.clearAllMocks()
+})
+
+const respuesta = (status, cuerpo) => ({ ok: status >= 200 && status < 300, status, json: async () => cuerpo })
+
 describe('listarCatalogo', () => {
-  it('queries the articulos table with the columns the catalog needs', async () => {
-    select.mockResolvedValue({ data: [], error: null })
-
-    await listarCatalogo()
-
-    expect(supabase.from).toHaveBeenCalledWith('articulos')
-    expect(select).toHaveBeenCalledWith('id, nombre, imagen_path, disponible, creado_en, baja_en')
-  })
-
-  it('returns the articles sorted by R1 with the public URL of each photo', async () => {
-    select.mockResolvedValue({
-      data: [
-        { id: '1', nombre: 'Chelsea', imagen_path: 'chelsea.jpg', disponible: false, creado_en: '2026-11-12T10:00:00Z', baja_en: null },
-        { id: '2', nombre: 'Boca', imagen_path: 'boca.jpg', disponible: true, creado_en: '2026-11-10T10:00:00Z', baja_en: null },
-      ],
-      error: null,
-    })
+  it('asks the catalog service and returns its articles as they come', async () => {
+    const articulos = [{ id: 'BOCA', nombre: 'Camiseta Boca', disponible: true, imagenUrl: 'https://crm.test/boca.jpg' }]
+    fetch.mockResolvedValue(respuesta(200, articulos))
 
     const catalogo = await listarCatalogo()
 
-    expect(supabase.storage.from).toHaveBeenCalledWith('articulos')
-    expect(catalogo).toEqual([
-      { id: '2', nombre: 'Boca', disponible: true, imagenUrl: 'https://cdn.test/articulos/boca.jpg' },
-      { id: '1', nombre: 'Chelsea', disponible: false, imagenUrl: 'https://cdn.test/articulos/chelsea.jpg' },
-    ])
+    expect(fetch).toHaveBeenCalledWith('https://servicio.test/catalogo')
+    expect(catalogo).toEqual(articulos)
   })
 
-  it('throws when Supabase returns an error', async () => {
-    select.mockResolvedValue({ data: null, error: { message: 'network down' } })
+  it('throws when the service answers with an error', async () => {
+    fetch.mockResolvedValue(respuesta(502, { error: 'The catalog is not available' }))
 
-    await expect(listarCatalogo()).rejects.toThrow('Could not load the catalog: network down')
+    await expect(listarCatalogo()).rejects.toThrow('Could not load the catalog: 502')
   })
 })
