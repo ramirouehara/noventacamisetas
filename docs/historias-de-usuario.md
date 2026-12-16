@@ -27,6 +27,7 @@
 | HU02 | Consultar un artículo por WhatsApp | 1 | 930 Must | HU01 |
 | HU07 | Ver en la página el catálogo del CRM | ⚠️ | 900 Must | HU01, CRM en un servidor público |
 | HU08 | Ver el catálogo con la identidad de la marca | 1 | 600 Should | HU01, HU02 |
+| HU09 | Ver el catálogo con la estructura de una tienda | 1 | 550 Should | HU08 |
 | HU06 | Buscar artículos por nombre | 0,5 | 400 Could | HU01 |
 | HU03 | Iniciar sesión como dueño | — | Won't | el dueño edita en el CRM |
 | HU04 | Cargar un artículo con nombre e imagen | — | Won't | el dueño edita en el CRM |
@@ -34,7 +35,7 @@
 | — | Carrito y pagos online | — | Won't | la venta es por WhatsApp |
 | — | Precios, talles y categorías | — | ⚠️ | pendiente con el cliente |
 
-**Totales**: Must 3,5 días + HU07 (⚠️ se estima cuando se decida cómo lee del CRM) · Should 1 · Could 0,5.
+**Totales**: Must 3,5 días + HU07 (⚠️ se estima cuando se decida cómo lee del CRM) · Should 2 · Could 0,5.
 
 ---
 
@@ -102,7 +103,7 @@
 - Presionar **Consultar** en "Camiseta Argentina 1986": se abre `https://wa.me/<numero>?text=Hola!%20Quiero%20consultar%20por%3A%20Camiseta%20Argentina%201986` en una pestaña nueva (o la app en el celular).
 - Un nombre con tildes, `&` o `#`: el mensaje llega completo y bien escrito.
 - Presionar **Consultar** en un artículo sin stock "Camiseta Boca 2000": el mensaje es "Hola! ¿Te vuelve a entrar Camiseta Boca 2000?".
-- Hay un botón flotante de WhatsApp sin artículo: abre el chat con "Hola! Quiero hacer una consulta."
+- Hay un botón flotante de WhatsApp sin artículo: abre el chat con "Hola! Quiero hacer una consulta." (Desde la HU09 este botón está en la barra de arriba.)
 
 **TDD**: R4, normalizar el número; R5, armar el enlace con el mensaje según haya o no stock, codificado (`armarEnlaceConsulta`).
 
@@ -157,6 +158,28 @@ y página en la Mac); el servidor hace falta para publicarla.
 **TDD**: resumen del catálogo, total y con stock, en singular o plural (`resumirCatalogo`).
 
 **Fuera de esta historia**: pie de página, filtros, búsqueda (HU06), precios y talles, la foto que no carga de un artículo del CRM.
+
+### HU09 · Ver el catálogo con la estructura de una tienda
+**Como** visitante **quiero** que la página esté ordenada como una tienda (barra de arriba, portada, grilla y franja de cierre) **para** recorrer el catálogo y consultar sin perderme.
+**Estimación**: 1 · **Prioridad**: 550 Should · **Depende de**: HU08
+
+**Slice**: `Header` (barra con logo y botón de WhatsApp) · `Portada` partida en dos · barra de resumen sobre la grilla · grilla en celdas · franja de cierre · `articulos.rules.js` (`elegirFotoPortada`) · `src/index.css`.
+
+**Dirección**: la estructura de una tienda de ropa urbana (barra, portada partida, grilla de celdas pegadas con líneas finas, franja final), en blanco y negro, con las letras y el logo de la HU08.
+
+**Pruebas de aceptación**
+- Barra de arriba: el logo y NOVENTA a la izquierda; a la derecha el botón "Consultar por WhatsApp", que abre el chat con "Hola! Quiero hacer una consulta.".
+- Portada en desktop partida en dos: a la izquierda fondo blanco con "CAMISETAS / DE FUTBOL" en negro; a la derecha una foto del catálogo en blanco y negro. En el celular, una debajo de la otra.
+- Sobre la grilla hay una barra fina con el resumen del catálogo (R9).
+- Grilla de 3 columnas en desktop y 2 en el celular, con las celdas pegadas y separadas por líneas finas, sin scroll horizontal.
+- Al final hay una franja con 3 frases sobre la tienda que confirme el cliente.
+- Solo blanco, negro y grises; se conservan las letras de la HU08.
+- El botón "Consultar por WhatsApp" de la barra reemplaza al botón flotante de la HU02: abren el mismo chat y la barra queda siempre visible al hacer scroll.
+- Los mensajes de carga, vacío y error siguen iguales.
+
+**TDD**: R10, qué foto va en la portada (`elegirFotoPortada`): la del primer artículo con stock; si ninguno tiene stock, la del primero; sin artículos, ninguna.
+
+**Fuera de esta historia**: filtros y orden (no hay categorías, talles ni precios en el CRM), carrito (Won't), precios y talles, páginas de menú sin contenido, búsqueda (HU06).
 
 ### HU03 · Iniciar sesión como dueño
 **Estado**: Won't (15/12/2026): el dueño edita el catálogo en el CRM, la página no tiene login.

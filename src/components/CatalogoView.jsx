@@ -1,6 +1,5 @@
 import Header from './Header.jsx'
 import ArticuloCard from './ArticuloCard.jsx'
-import WhatsappFlotante from './WhatsappFlotante.jsx'
 import Portada from './Portada.jsx'
 import { resumirCatalogo } from '../modules/articulos/articulos.rules.js'
 
@@ -35,12 +34,11 @@ export default function CatalogoView({ status, articulos = [], numeroWhatsapp })
 
   return (
     <>
-      <Header />
+      <Header numeroWhatsapp={numeroWhatsapp} />
       <main className="catalogo">
         <Portada resumen={hayCatalogo ? resumirCatalogo(articulos) : null} />
         <Content status={status} articulos={articulos} numeroWhatsapp={numeroWhatsapp} />
       </main>
-      <WhatsappFlotante numeroWhatsapp={numeroWhatsapp} />
     </>
   )
 }

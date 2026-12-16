@@ -36,12 +36,74 @@ body {
 
 /* Header */
 
+/* Stays on top while scrolling, so "Consultar" is always one tap away. */
 .header {
+  position: sticky;
+  top: 0;
+  z-index: 10;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  padding: 10px 16px;
+  border-bottom: 1px solid var(--color-line);
+  background: var(--color-bg);
+}
+
+.header__marca {
   display: flex;
   align-items: center;
   gap: 8px;
-  padding: 12px 16px;
-  border-bottom: 1px solid var(--color-line);
+  min-width: 0;
+}
+
+.header__consultar {
+  flex-shrink: 0;
+  padding: 9px 14px;
+  border: 1px solid var(--color-ivory);
+  background: var(--color-ivory);
+  color: var(--color-bg);
+  font-size: 0.75rem;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  text-decoration: none;
+  transition:
+    background-color 150ms ease-out,
+    color 150ms ease-out;
+}
+
+.header__consultar:focus-visible {
+  outline: 2px solid var(--color-ivory);
+  outline-offset: 3px;
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .header__consultar:hover {
+    background: transparent;
+    color: var(--color-ivory);
+  }
+}
+
+/* On a phone the brand and the full label do not fit in one row: keep "por WhatsApp" for screen readers only. */
+@media (max-width: 599px) {
+  .header__logo {
+    width: 38px;
+  }
+
+  /* On the narrowest phones the name wraps to two lines instead of running into the button. */
+  .header__title {
+    font-size: 0.95rem;
+  }
+
+  .header__consultar-extra {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }
 }
 
 .header__logo {
@@ -64,8 +126,7 @@ body {
   max-width: 1200px;
   margin: 0 auto;
   padding: 16px;
-  /* Room at the bottom so the floating button never covers the last row of buttons. */
-  padding-bottom: 88px;
+  padding-bottom: 48px;
 }
 
 /* Cover */
@@ -178,30 +239,10 @@ body {
   list-style: none;
 }
 
-/* Floating WhatsApp button (general query) */
-
-.whatsapp-flotante {
-  position: fixed;
-  right: 16px;
-  bottom: 16px;
-  padding: 14px 20px;
-  border: 1px solid var(--color-bg);
-  background: var(--color-ivory);
-  color: var(--color-bg);
-  font-weight: 700;
-  text-decoration: none;
-  box-shadow: 0 4px 16px rgba(0, 0, 0, 0.5);
-}
-
-.whatsapp-flotante:focus-visible {
-  outline: 2px solid var(--color-ivory);
-  outline-offset: 3px;
-}
-
 @media (min-width: 900px) {
   .catalogo {
     padding: 24px;
-    padding-bottom: 96px;
+    padding-bottom: 64px;
   }
 
   .catalogo__grid {
