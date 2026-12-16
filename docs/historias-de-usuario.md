@@ -143,7 +143,7 @@ y página en la Mac); el servidor hace falta para publicarla.
 
 **Slice**: `src/index.css` (colores, letras, tarjetas, animación) · `index.html` (fuentes) · `Header` y portada · `ArticuloCard` · `articulos.rules.js` (`resumirCatalogo`).
 
-**Dirección**: la referencia editorial de ropa urbana, en negro. Fondo casi negro, marfil del logo, títulos grandes en Big Shoulders Display, texto en Host Grotesk y datos entre corchetes en JetBrains Mono. Tarjetas con una esquina cortada en el ángulo de la "N" del logo y una textura de aerosol tenue detrás del título. Sin verde.
+**Dirección**: la referencia editorial de ropa urbana, en negro. Fondo casi negro, marfil del logo, títulos grandes en Inter Tight, texto en Host Grotesk y datos entre corchetes en JetBrains Mono. Tarjetas con una esquina cortada en el ángulo de la "N" del logo y una textura de aerosol tenue detrás del título. Sin verde.
 
 **Pruebas de aceptación**
 - Se conserva el logo y la paleta es solo negro y marfil, sin otros colores.
