@@ -77,14 +77,15 @@ noventacamisetas/
 ├── src/
 │   ├── main.jsx            punto de entrada
 │   ├── App.jsx             catálogo público (/)
-│   ├── lib/supabase.js     cliente de Supabase compartido
+│   ├── lib/catalogo.js     URL del servicio del catálogo
 │   ├── pages/              una página por pantalla
 │   ├── components/         componentes reutilizables
 │   └── modules/<modulo>/
-│       ├── <modulo>.api.js      acceso a datos con Supabase
+│       ├── <modulo>.api.js      acceso a datos (el servicio del catálogo)
 │       ├── <modulo>.rules.js    reglas de negocio puras
 │       └── *.test.js            tests junto al código
-├── supabase/migrations/    SQL de tablas, políticas RLS y bucket
+├── server/                 servicio que lee el catálogo del CRM con el token (corre en el VPS)
+├── supabase/migrations/    SQL de tablas, políticas RLS y bucket (hasta apagar Supabase)
 └── docs/                   modelo de dominio e historias
 ```
 
@@ -99,6 +100,7 @@ Módulos: `articulos`, `whatsapp`.
 | `npm test` | Corre todos los tests |
 | `npm run build` | Compila el sitio en `dist/` |
 | `npm run preview` | Sirve el build localmente (como en Render) |
+| `npm run server` | Levanta el servicio del catálogo (lee `server/.env`) |
 
 ## Convenciones
 

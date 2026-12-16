@@ -1,22 +1,10 @@
-import { supabase } from '../../lib/supabase.js'
-import { ordenarCatalogo } from './articulos.rules.js'
+import { catalogoUrl } from '../../lib/catalogo.js'
 
-const BUCKET = 'articulos'
-
-// RLS already hides retired articles; baja_en is still selected so R1 can check it too.
+// The catalog service already applies R8 and R1 and sends only what the page shows.
 export async function listarCatalogo() {
-  const { data, error } = await supabase
-    .from('articulos')
-    .select('id, nombre, imagen_path, disponible, creado_en, baja_en')
+  const respuesta = await fetch(`${catalogoUrl}/catalogo`)
 
-  if (error) throw new Error(`Could not load the catalog: ${error.message}`)
+  if (!respuesta.ok) throw new Error(`Could not load the catalog: ${respuesta.status}`)
 
-  const storage = supabase.storage.from(BUCKET)
-
-  return ordenarCatalogo(data).map(({ id, nombre, disponible, imagen_path }) => ({
-    id,
-    nombre,
-    disponible,
-    imagenUrl: storage.getPublicUrl(imagen_path).data.publicUrl,
-  }))
+  return respuesta.json()
 }

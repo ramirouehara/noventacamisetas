@@ -128,11 +128,12 @@ los artículos dos veces.
 **Fuera de esta historia**: mostrar precios, talles o categorías (pendiente con el cliente); escribir en
 el CRM desde la página; contratar el servidor.
 
-**Plan**: antes de programar, publicar el plan en el issue. Decidido (15/12/2026): el servicio lee
-`GET /api/v1/products` del CRM con un token de la organización Noventa, con rol admin y solo el scope
-`config:read` (lee la configuración, no escribe). La ruta ya acepta token
-(`lib/auth/portas-de-token/configuracao.ts`), así que no se modifica el CRM. `/api/mcp` no sirve: busca
-con un término y devuelve hasta 20 productos, no lista el catálogo. Se puede desarrollar en local (CRM
+**Plan**: publicado en el issue #17. Decidido (15/12/2026): el servicio lee `GET /api/v1/vitrine`, una
+ruta nueva en una copia propia (fork) del CRM, con un token de la organización Noventa, con rol admin y
+solo el scope `config:read` (lee la configuración, no escribe). La ruta devuelve solo los productos
+activos, sin precio ni costo, con el link temporal de la foto (el bucket de fotos del CRM es privado y
+`GET /api/v1/products` devuelve rutas, no links). `/api/mcp` no sirve: busca con un término y devuelve
+hasta 20 productos, no lista el catálogo. Se puede desarrollar en local (CRM
 y página en la Mac); el servidor hace falta para publicarla.
 
 ### HU03 · Iniciar sesión como dueño

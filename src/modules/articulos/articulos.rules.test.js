@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest'
-import { ordenarCatalogo } from './articulos.rules.js'
+import { desdeProductoDelCrm, ordenarCatalogo } from './articulos.rules.js'
 
 const articulo = (nombre, { disponible = true, creado_en, baja_en = null }) => ({
   nombre,
@@ -53,5 +53,44 @@ describe('ordenarCatalogo (R1)', () => {
     ordenarCatalogo(articulos)
 
     expect(nombres(articulos)).toEqual(['Madrid', 'Boca'])
+  })
+})
+
+const producto = (extra = {}) => ({
+  codigo: 'BOCA-24',
+  nome: 'Camiseta Boca 2024',
+  controla_estoque: true,
+  quantidade: 3,
+  foto_url: 'https://crm.test/boca.jpg',
+  created_at: '2026-12-10T10:00:00Z',
+  ...extra,
+})
+
+describe('desdeProductoDelCrm (R8)', () => {
+  it('turns a CRM product into a catalog article', () => {
+    expect(desdeProductoDelCrm(producto())).toEqual({
+      id: 'BOCA-24',
+      codigo: 'BOCA-24',
+      nombre: 'Camiseta Boca 2024',
+      imagenUrl: 'https://crm.test/boca.jpg',
+      disponible: true,
+      creado_en: '2026-12-10T10:00:00Z',
+      baja_en: null,
+    })
+  })
+
+  it('is out of stock when it tracks stock and the quantity is 0', () => {
+    expect(desdeProductoDelCrm(producto({ quantidade: 0 })).disponible).toBe(false)
+  })
+
+  it('is available when it does not track stock, whatever the quantity', () => {
+    expect(desdeProductoDelCrm(producto({ controla_estoque: false, quantidade: 0 })).disponible).toBe(true)
+  })
+
+  it('leaves out internal fields such as the cost', () => {
+    const articulo = desdeProductoDelCrm(producto({ custo_cents: 1000, preco_cents: 5000 }))
+
+    expect(articulo).not.toHaveProperty('custo_cents')
+    expect(articulo).not.toHaveProperty('preco_cents')
   })
 })
