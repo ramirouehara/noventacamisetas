@@ -45,28 +45,24 @@ export default function FondoN() {
           <feDisplacementMap in="SourceGraphic" scale="60" />
         </filter>
       </svg>
-      {/* Blur and liquid on separate layers: a browser without the SVG filter still blurs. */}
+      {/* The blur goes on each layer and the liquid filter on each "N" (see index.css). */}
       <div className="fondo-n__capa fondo-n__capa--chica">
-        <div className="fondo-n__liquido">
-          {CAMPO.map((estilo, posicion) => (
-            <img key={posicion} className="fondo-n__n" src="/logo.png" alt="" style={estilo} />
-          ))}
-        </div>
+        {CAMPO.map((estilo, posicion) => (
+          <img key={posicion} className="fondo-n__n" src="/logo.png" alt="" style={estilo} />
+        ))}
       </div>
       <div className="fondo-n__capa fondo-n__capa--grande">
-        <div className="fondo-n__liquido">
-          {Object.entries(GIGANTES).map(([tamano, gigantes]) =>
-            gigantes.map((gigante, posicion) => (
-              <img
-                key={`${tamano}-${posicion}`}
-                className={`fondo-n__n fondo-n__gigante--${tamano}`}
-                src="/logo.png"
-                alt=""
-                style={estiloGigante(gigante)}
-              />
-            )),
-          )}
-        </div>
+        {Object.entries(GIGANTES).map(([tamano, gigantes]) =>
+          gigantes.map((gigante, posicion) => (
+            <img
+              key={`${tamano}-${posicion}`}
+              className={`fondo-n__n fondo-n__gigante--${tamano}`}
+              src="/logo.png"
+              alt=""
+              style={estiloGigante(gigante)}
+            />
+          )),
+        )}
       </div>
       <div className="fondo-n__grano" />
     </div>

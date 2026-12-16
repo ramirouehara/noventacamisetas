@@ -443,16 +443,13 @@ body {
   filter: blur(12px);
 }
 
-.fondo-n__liquido {
-  position: absolute;
-  inset: 0;
-  filter: url(#fondo-n-liquido);
-}
-
 .fondo-n__n {
   position: absolute;
   display: block;
   height: auto;
+  /* Liquid look on each "N", not on the whole layer: Safari draws nothing when an SVG filter
+     covers a layer as big as the screen. */
+  filter: url(#fondo-n-liquido);
 }
 
 /* Barely there: 4% of a fine white noise. */
