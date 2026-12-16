@@ -50,18 +50,55 @@ describe('CatalogoView', () => {
   it('labels the button "Consultar" with stock and "¿Vuelve a entrar?" without stock', () => {
     const html = render({ status: 'ready', articulos: [boca, chelsea] })
 
-    expect(html.match(/>Consultar</g)).toHaveLength(1)
-    expect(html.match(/>¿Vuelve a entrar\?</g)).toHaveLength(1)
+    // Only the card buttons: the top bar also has a "Consultar" link.
+    const etiquetas = [...html.matchAll(/class="card__consultar"[^>]*>([^<]*)</g)].map((m) => m[1])
+    expect(etiquetas).toEqual(['Consultar', '¿Vuelve a entrar?'])
     expect(html.indexOf('¿Vuelve a entrar?')).toBeGreaterThan(html.indexOf(chelsea.nombre))
   })
 
-  // The empty and error messages invite to write by WhatsApp, so the floating button is in every state.
-  it.each(['loading', 'error', 'ready'])('shows the floating WhatsApp button with a general query (%s)', (status) => {
+  // The empty and error messages invite to write by WhatsApp, so the top bar button is in every state.
+  it.each(['loading', 'error', 'ready'])('shows the top bar button with a general WhatsApp query (%s)', (status) => {
     const html = render({ status, articulos: [] })
-    const enlaceGeneral = armarEnlaceConsulta('5493511234567')
 
-    expect(html.match(/class="whatsapp-flotante"/g)).toHaveLength(1)
-    expect(html).toContain(`href="${enlaceGeneral}"`)
-    expect(html).toContain('aria-label="Escribinos por WhatsApp"')
+    expect(html.match(/class="header__consultar"/g)).toHaveLength(1)
+    expect(html).toContain(`class="header__consultar" href="${armarEnlaceConsulta('5493511234567')}"`)
+    expect(html).toMatch(/Consultar<span[^>]*> por WhatsApp<\/span>/)
+  })
+
+  it('gives each card its position, so the entrance can cascade in order', () => {
+    const html = render({ status: 'ready', articulos: [boca, chelsea] })
+
+    expect(html).toContain('<li style="--i:0">')
+    expect(html).toContain('<li style="--i:1">')
+  })
+
+  // The catalog summary (R9) left the cover in HU09: only the headline and the tagline remain.
+  it.each([
+    ['loading', []],
+    ['error', []],
+    ['ready', []],
+    ['ready', [boca, chelsea]],
+  ])('shows the cover without a catalog summary (%s)', (status, articulos) => {
+    const html = render({ status, articulos })
+
+    expect(html).toContain('class="portada"')
+    expect(html).toContain('Elegí la tuya y consultala por WhatsApp.')
+    expect(html).not.toContain('con stock')
+    expect(html).not.toContain('portada__resumen')
+  })
+
+  it.each(['loading', 'error', 'ready'])('draws the N background once, hidden from screen readers (%s)', (status) => {
+    const html = render({ status, articulos: [] })
+
+    expect(html.match(/class="fondo-n"/g)).toHaveLength(1)
+    expect(html).toMatch(/<div class="fondo-n" aria-hidden="true">/)
+  })
+
+  // The top bar replaces the floating button (HU09): the general query appears once, and only there.
+  it.each(['loading', 'error', 'ready'])('has no floating WhatsApp button (%s)', (status) => {
+    const html = render({ status, articulos: [] })
+
+    expect(html).not.toContain('whatsapp-flotante')
+    expect(html.split(`href="${armarEnlaceConsulta('5493511234567')}"`)).toHaveLength(2)
   })
 })
