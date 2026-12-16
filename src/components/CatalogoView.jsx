@@ -8,7 +8,13 @@ export const ERROR_MESSAGE = 'No pudimos cargar el catálogo. Probá de nuevo en
 
 function Content({ status, articulos, numeroWhatsapp }) {
   if (status === 'loading') {
-    return <p className="catalogo__message" aria-busy="true">Cargando artículos…</p>
+    return (
+      <p className="catalogo__message catalogo__cargando" aria-busy="true">
+        {/* The logo's "N" spinning; the words stay for screen readers only. */}
+        <img className="catalogo__cargando-logo" src="/logo.png" alt="" width="64" height="64" />
+        <span className="catalogo__cargando-texto">Cargando artículos…</span>
+      </p>
+    )
   }
   if (status === 'error') {
     return <p className="catalogo__message" role="alert">{ERROR_MESSAGE}</p>

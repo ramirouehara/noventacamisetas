@@ -14,6 +14,17 @@ describe('CatalogoView', () => {
     expect(render({ status: 'loading' })).toContain('Cargando artículos…')
   })
 
+  it('shows the spinning logo while loading, keeping the message for screen readers', () => {
+    const html = render({ status: 'loading' })
+
+    expect(html).toMatch(/<img class="catalogo__cargando-logo" src="\/logo.png" alt=""/)
+    expect(html).toContain('<span class="catalogo__cargando-texto">Cargando artículos…</span>')
+  })
+
+  it.each(['error', 'ready'])('shows no spinning logo once loading ends (%s)', (status) => {
+    expect(render({ status, articulos: [boca] })).not.toContain('catalogo__cargando-logo')
+  })
+
   it('shows an error message when the catalog cannot be loaded', () => {
     expect(render({ status: 'error' })).toContain(ERROR_MESSAGE)
   })
