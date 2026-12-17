@@ -30,8 +30,10 @@
 | HU10 | Usar pesos argentinos en el CRM | 0,5 | 800 Must | fork del CRM |
 | HU12 | Registrar una venta en el CRM | 2 | 780 Must | HU10, módulo Financiero del CRM |
 | HU14 | Ver los resultados del mes en el CRM | 1,5 | 750 Must | HU12 |
+| HU08 | Ver el catálogo con la identidad de la marca | 1 | 600 Should | HU01, HU02 |
 | HU13 | Registrar una compra al proveedor en el CRM | 1 | 600 Should | HU12 |
 | HU15 | Registrar devoluciones en el CRM | 1,5 | 580 Should | HU12, HU13 |
+| HU09 | Ver el catálogo con la estructura de una tienda | 1 | 550 Should | HU08 |
 | HU06 | Buscar artículos por nombre | 0,5 | 400 Could | HU01 |
 | HU03 | Iniciar sesión como dueño | — | Won't | el dueño edita en el CRM |
 | HU04 | Cargar un artículo con nombre e imagen | — | Won't | el dueño edita en el CRM |
@@ -40,7 +42,7 @@
 | — | Talles | — | Won't | el stock se controla por camiseta, sin talles (cliente, 16/12/2026) |
 | — | Precios en la página | — | ⚠️ | pendiente con el cliente |
 
-**Totales**: Must 3,5 días + HU07 (⚠️ se estima cuando se decida cómo lee del CRM) · Could 0,5.
+**Totales**: Must 3,5 días + HU07 (⚠️ se estima cuando se decida cómo lee del CRM) · Should 2 · Could 0,5.
 Pedido del cliente del 16/12/2026 (categorías, pesos, ventas y resultados): Must 5 días (HU10, HU11,
 HU12, HU14) · Should 2,5 (HU13, HU15).
 
@@ -110,7 +112,7 @@ HU12, HU14) · Should 2,5 (HU13, HU15).
 - Presionar **Consultar** en "Camiseta Argentina 1986": se abre `https://wa.me/<numero>?text=Hola!%20Quiero%20consultar%20por%3A%20Camiseta%20Argentina%201986` en una pestaña nueva (o la app en el celular).
 - Un nombre con tildes, `&` o `#`: el mensaje llega completo y bien escrito.
 - Presionar **Consultar** en un artículo sin stock "Camiseta Boca 2000": el mensaje es "Hola! ¿Te vuelve a entrar Camiseta Boca 2000?".
-- Hay un botón flotante de WhatsApp sin artículo: abre el chat con "Hola! Quiero hacer una consulta."
+- Hay un botón flotante de WhatsApp sin artículo: abre el chat con "Hola! Quiero hacer una consulta." (Desde la HU09 este botón está en la barra de arriba.)
 
 **TDD**: R4, normalizar el número; R5, armar el enlace con el mensaje según haya o no stock, codificado (`armarEnlaceConsulta`).
 
@@ -144,6 +146,50 @@ activos, sin precio ni costo, con el link temporal de la foto (el bucket de foto
 `GET /api/v1/products` devuelve rutas, no links). `/api/mcp` no sirve: busca con un término y devuelve
 hasta 20 productos, no lista el catálogo. Se puede desarrollar en local (CRM
 y página en la Mac); el servidor hace falta para publicarla.
+
+### HU08 · Ver el catálogo con la identidad de la marca
+**Como** visitante **quiero** ver el catálogo con una identidad visual cuidada **para** confiar en la tienda y encontrar rápido qué consultar.
+**Estimación**: 1 · **Prioridad**: 600 Should · **Depende de**: HU01, HU02
+
+**Slice**: `src/index.css` (colores, letras, tarjetas, animación) · `index.html` (fuentes) · `Header` y portada · `ArticuloCard` · `articulos.rules.js` (`resumirCatalogo`).
+
+**Dirección**: la referencia editorial de ropa urbana, en negro. Fondo casi negro, marfil del logo, títulos grandes en Inter Tight, texto en Host Grotesk y datos entre corchetes en JetBrains Mono. Tarjetas con una esquina cortada en el ángulo de la "N" del logo y una textura de aerosol tenue detrás del título. Sin verde.
+
+**Pruebas de aceptación**
+- Se conserva el logo y la paleta es solo negro y marfil, sin otros colores.
+- La portada muestra el título y el resumen del catálogo: con 12 artículos y 9 con stock se lee `[ 12 artículos · 9 con stock ]`; con 1 artículo, `[ 1 artículo · 1 con stock ]`. (Desde la HU09 la portada ya no muestra el resumen.)
+- Cada tarjeta tiene la esquina cortada (desde la HU09 las tarjetas son rectas); un artículo sin stock muestra `[ Sin stock ]`, foto atenuada y el botón "¿Vuelve a entrar?".
+- Al cargar, las tarjetas entran una sola vez en cascada en menos de medio segundo; con "reducir movimiento" activado no hay animación y todo se ve igual.
+- Al pasar el mouse por una tarjeta, la foto hace un zoom leve y el botón se invierte; con teclado, el foco se ve claro.
+- En el celular la grilla sigue en dos columnas y sin scroll horizontal.
+- Los mensajes de carga, vacío y error siguen iguales.
+
+**TDD**: resumen del catálogo, total y con stock, en singular o plural (`resumirCatalogo`).
+
+**Fuera de esta historia**: pie de página, filtros, búsqueda (HU06), precios y talles, la foto que no carga de un artículo del CRM.
+
+### HU09 · Ver el catálogo con la estructura de una tienda
+**Como** visitante **quiero** que la página esté ordenada como una tienda (barra de arriba, portada y grilla) **para** recorrer el catálogo y consultar sin perderme.
+**Estimación**: 1 · **Prioridad**: 550 Should · **Depende de**: HU08
+
+**Slice**: `Header` (barra con logo y botón de WhatsApp) · `Portada` · `FondoN` (fondo de la página) · grilla de tarjetas pegadas · `src/index.css`.
+
+**Dirección**: se parte del diseño de la HU08 y se lo mejora; primero se diseña en Claude Design y después se pasa al código. Detrás de toda la página, muchas "N" del logo deformadas, desenfocadas y con un grano apenas visible. Tamaños mínimos tomados de Taste Skill: botones de 44 px de alto y ningún texto menor a 13 px.
+
+**Pruebas de aceptación**
+- Barra de arriba: el logo y NOVENTA CAMISETAS a la izquierda; a la derecha el botón "Consultar por WhatsApp" (en el celular, "Consultar"), que abre el chat con "Hola! Quiero hacer una consulta.".
+- El botón de la barra reemplaza al botón flotante de la HU02: abren el mismo chat y la barra queda siempre visible al hacer scroll.
+- La portada muestra "CAMISETAS / DE FUTBOL" y "Elegí la tuya y consultala por WhatsApp." a la derecha; no muestra el resumen del catálogo.
+- El "90" de aerosol se ve en el celular, completo y sin recortes; en desktop no aparece.
+- Las tarjetas van pegadas, separadas por una línea fina, con la foto cuadrada: 4 columnas en desktop y 2 en el celular, sin scroll horizontal.
+- Detrás de toda la página se ven las "N" del logo deformadas y desenfocadas, con grano; los lectores de pantalla las saltean.
+- Los botones miden al menos 44 px de alto y ningún texto mide menos de 13 px.
+- Solo negro, marfil y grises; se conservan las letras de la HU08.
+- Los mensajes de carga, vacío y error siguen iguales.
+
+**TDD**: no hay reglas de negocio nuevas. La R9 (resumen de la portada) deja de usarse y se borra.
+
+**Fuera de esta historia**: filtros por equipo o categoría del CRM (van en la HU11), carrito (Won't), precios y talles, franja de cierre, búsqueda (HU06).
 
 ### HU03 · Iniciar sesión como dueño
 **Estado**: Won't (15/12/2026): el dueño edita el catálogo en el CRM, la página no tiene login.

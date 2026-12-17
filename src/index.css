@@ -1,12 +1,27 @@
 :root {
-  --color-bg: #000000;
-  --color-surface: #111111;
-  --color-line: #2a2724;
+  /* Near-black, not pure black: cards can sit one step lighter and the page tires the eye less. */
+  --color-bg: #0a0a0a;
+  --color-surface: #141414;
+  --color-line: #34312d;
+  /* The logo's own ivory, used for all text. */
   --color-ivory: #f7f1e8;
-  --color-muted: #a8a29a;
-  font-family: system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+  --color-muted: #9a948b;
+
+  /* Display: heavy, tightly tracked grotesk caps. Body: grotesk. Mono: only for data labels. */
+  --font-display: 'Inter Tight', 'Helvetica Neue', Arial, sans-serif;
+  --font-body: 'Host Grotesk', system-ui, sans-serif;
+  --font-mono: 'JetBrains Mono', ui-monospace, monospace;
+
+  font-family: var(--font-body);
+  font-synthesis: none;
   color: var(--color-ivory);
   background: var(--color-bg);
+  -webkit-font-smoothing: antialiased;
+}
+
+::selection {
+  background: var(--color-ivory);
+  color: var(--color-bg);
 }
 
 * {
@@ -19,14 +34,84 @@ body {
   background: var(--color-bg);
 }
 
+/* No bounce past the ends of the page: Safari cuts the fixed N background at the window, so the
+   bounce would open a strip without "N". */
+html {
+  overscroll-behavior-y: none;
+}
+
+/* The spray "90" sticks out of the cover: cut it at the page edges instead of widening the page.
+   clip (not hidden) keeps the header sticky. */
+#root {
+  overflow-x: clip;
+}
+
 /* Header */
 
+/* Stays on top while scrolling, so "Consultar" is always one tap away. */
 .header {
+  position: sticky;
+  top: 0;
+  z-index: 10;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  padding: 10px 16px;
+  border-bottom: 1px solid var(--color-line);
+  background: var(--color-bg);
+}
+
+.header__marca {
   display: flex;
   align-items: center;
   gap: 8px;
-  padding: 12px 16px;
-  border-bottom: 1px solid var(--color-line);
+  min-width: 0;
+}
+
+.header__consultar {
+  flex-shrink: 0;
+  /* 44 px high (42 + the border): easy to hit with a thumb. Line height, not flex, so the space
+     before "por WhatsApp" stays. */
+  padding: 0 16px;
+  line-height: 42px;
+  border: 1px solid var(--color-ivory);
+  background: var(--color-ivory);
+  color: var(--color-bg);
+  font-size: 0.8125rem;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  text-decoration: none;
+  transition:
+    background-color 150ms ease-out,
+    color 150ms ease-out;
+}
+
+.header__consultar:focus-visible {
+  outline: 2px solid var(--color-ivory);
+  outline-offset: 3px;
+}
+
+/* On a phone the brand and the full label do not fit in one row: keep "por WhatsApp" for screen readers only. */
+@media (max-width: 599px) {
+  .header__logo {
+    width: 38px;
+  }
+
+  /* On the narrowest phones the name wraps to two lines instead of running into the button. */
+  .header__title {
+    font-size: 0.95rem;
+  }
+
+  .header__consultar-extra {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }
 }
 
 .header__logo {
@@ -36,87 +121,197 @@ body {
 
 .header__title {
   margin: 0;
-  font-size: 1rem;
-  letter-spacing: 0.15em;
+  font-family: var(--font-display);
+  font-size: 1.1rem;
+  font-weight: 900;
+  letter-spacing: -0.02em;
   text-transform: uppercase;
 }
 
 /* Catalog */
 
 .catalogo {
+  /* Above the fixed N background. */
+  position: relative;
+  z-index: 1;
   max-width: 1200px;
   margin: 0 auto;
   padding: 16px;
-  /* Room at the bottom so the floating button never covers the last row of buttons. */
-  padding-bottom: 88px;
+  padding-bottom: 48px;
+}
+
+/* Cover */
+
+.portada {
+  position: relative;
+  padding: 40px 0 28px;
+  margin-bottom: 24px;
+  border-bottom: 1px solid var(--color-line);
+}
+
+/* The brand's "90" (noventa) as faint spray paint behind the title: blurred, and speckled by a
+   noise mask (an inline SVG, so no extra request). Decoration only: no alt text, no pointer,
+   never animated. */
+.portada::before {
+  content: '90' / '';
+  position: absolute;
+  top: 50%;
+  right: -0.04em;
+  z-index: 0;
+  font-family: var(--font-display);
+  /* Bigger than the cover on purpose, but whole: it spills over the edges like a tag on a wall. */
+  font-size: clamp(15rem, 48vw, 36rem);
+  font-weight: 900;
+  line-height: 0.8;
+  letter-spacing: -0.06em;
+  color: var(--color-ivory);
+  opacity: 0.09;
+  filter: blur(4px);
+  transform: translateY(-50%) rotate(-6deg);
+  pointer-events: none;
+  -webkit-mask-image: var(--spray);
+  mask-image: var(--spray);
+  -webkit-mask-size: 180px;
+  mask-size: 180px;
+  --spray: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 1 0 0 0 0 1 0 0 0 0 1 0 0 0 2.4 -0.9'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+}
+
+/* Everything in the cover sits above the spray. */
+.portada > * {
+  position: relative;
+  z-index: 1;
+}
+
+.portada__titulo {
+  margin: 0;
+  font-family: var(--font-display);
+  font-size: clamp(3rem, 15vw, 8.5rem);
+  font-weight: 900;
+  letter-spacing: -0.045em;
+  /* The tight tracking also shrinks the space: give "DE FUTBOL" its gap back. */
+  word-spacing: 0.06em;
+  text-transform: uppercase;
+}
+
+/* Each line on its own, with no accents, so they can sit almost touching. */
+.portada__linea {
+  display: block;
+  line-height: 0.8;
+}
+
+/* "DE FUTBOL" is narrower than "CAMISETAS" in this font (1.087 times, measured):
+   it gets that much bigger, so both lines end at the same width. */
+.portada__linea--arriba {
+  font-size: 0.94em;
+}
+
+.portada__linea--abajo {
+  font-size: calc(0.94em * 1.087);
+}
+
+.portada__pie {
+  display: flex;
+  justify-content: flex-end;
+  margin-top: 24px;
+}
+
+.portada__bajada {
+  margin: 0;
+  color: var(--color-muted);
+  text-wrap: pretty;
 }
 
 .catalogo__message {
-  margin: 30vh auto 0;
+  margin: 12vh auto 0;
   max-width: 28ch;
   text-align: center;
   color: var(--color-muted);
   line-height: 1.5;
 }
 
+/* Loading: the logo's "N" turning on itself, like a coin. With reduced motion it stays still. */
+.catalogo__cargando {
+  display: flex;
+  justify-content: center;
+}
+
+.catalogo__cargando-logo {
+  width: 64px;
+  height: auto;
+  animation: girar 1.4s cubic-bezier(0.65, 0, 0.35, 1) infinite;
+}
+
+@keyframes girar {
+  to {
+    transform: perspective(400px) rotateY(360deg);
+  }
+}
+
+.catalogo__cargando-texto {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .catalogo__cargando-logo {
+    animation: none;
+  }
+}
+
 .catalogo__grid {
+  /* Above the spray "90", which spills down from the cover. */
+  position: relative;
+  z-index: 1;
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 12px;
+  /* Cards almost touching: the page background shows through as a thin dark line between them. */
+  gap: 2px;
   margin: 0;
   padding: 0;
   list-style: none;
 }
 
-/* Floating WhatsApp button (general query) */
-
-.whatsapp-flotante {
-  position: fixed;
-  right: 16px;
-  bottom: 16px;
-  padding: 14px 20px;
-  border: 1px solid var(--color-bg);
-  border-radius: 999px;
-  background: var(--color-ivory);
-  color: var(--color-bg);
-  font-weight: 700;
-  text-decoration: none;
-  box-shadow: 0 4px 16px rgba(0, 0, 0, 0.5);
-}
-
-.whatsapp-flotante:focus-visible {
-  outline: 2px solid var(--color-ivory);
-  outline-offset: 3px;
-}
-
 @media (min-width: 900px) {
   .catalogo {
     padding: 24px;
-    padding-bottom: 96px;
+    padding-bottom: 64px;
   }
 
   .catalogo__grid {
     grid-template-columns: repeat(4, minmax(0, 1fr));
-    gap: 24px;
+  }
+
+  /* On a wide screen the title stands alone: the "90" is only for phones. */
+  .portada::before {
+    content: none;
+  }
+
+  .portada__pie {
+    padding-right: 20px;
   }
 }
 
 /* Article card */
 
 .card {
+  --ease-out: cubic-bezier(0.2, 0.8, 0.2, 1);
+
   display: flex;
   flex-direction: column;
   height: 100%;
-  border: 1px solid var(--color-line);
-  border-radius: 8px;
+  /* No border: the card stands out by being one step lighter than the page. */
   background: var(--color-surface);
-  overflow: hidden;
 }
 
 .card__photo {
   position: relative;
   aspect-ratio: 1 / 1;
-  background: var(--color-line);
+  overflow: hidden;
+  background: #1c1b1a;
 }
 
 .card__photo img {
@@ -124,45 +319,56 @@ body {
   width: 100%;
   height: 100%;
   object-fit: cover;
+  transition: transform 300ms var(--ease-out);
 }
 
 .card__badge {
   position: absolute;
-  top: 8px;
+  bottom: 8px;
   left: 8px;
-  padding: 2px 8px;
-  border: 1px solid var(--color-ivory);
-  border-radius: 4px;
+  padding: 3px 6px;
   background: var(--color-bg);
-  font-size: 0.75rem;
-  font-weight: 600;
-  letter-spacing: 0.05em;
-  text-transform: uppercase;
+  font-family: var(--font-mono);
+  font-size: 0.8125rem;
+  letter-spacing: 0.02em;
 }
 
 .card__name {
   margin: 0;
-  padding: 10px 12px 12px;
-  font-size: 0.9rem;
+  padding: 14px 14px 16px;
+  font-family: var(--font-mono);
+  font-size: 0.8125rem;
   font-weight: 500;
-  line-height: 1.3;
+  line-height: 1.45;
+  letter-spacing: 0.01em;
+  text-transform: uppercase;
   overflow-wrap: anywhere;
   /* Pushes the button to the bottom, so buttons line up in a row even with names of different length. */
   flex-grow: 1;
 }
 
 .card__consultar {
-  display: block;
-  margin: 0 12px 12px;
-  padding: 10px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin: 0 14px 14px;
+  min-height: 44px;
+  padding: 0 12px;
   border: 1px solid var(--color-ivory);
-  border-radius: 6px;
   background: var(--color-ivory);
   color: var(--color-bg);
   font-size: 0.9rem;
   font-weight: 600;
-  text-align: center;
   text-decoration: none;
+  transition:
+    background-color 150ms var(--ease-out),
+    color 150ms var(--ease-out);
+}
+
+/* Decorative arrow: empty alt text, so screen readers only read the label. */
+.card__consultar::after {
+  content: '↗' / '';
+  font-family: var(--font-mono);
 }
 
 .card__consultar:focus-visible {
@@ -170,7 +376,7 @@ body {
   outline-offset: 2px;
 }
 
-/* Out of stock: outlined button, like in wireframe 01. */
+/* Out of stock: outlined button and dimmed photo. */
 .card--sin-stock .card__consultar {
   background: transparent;
   color: var(--color-ivory);
@@ -178,8 +384,218 @@ body {
 
 .card--sin-stock .card__photo img {
   opacity: 0.4;
+  filter: grayscale(1);
 }
 
 .card--sin-stock .card__name {
   color: var(--color-muted);
+}
+
+/* Hover only where there is a real pointer: the card stays still and its children move. */
+@media (hover: hover) and (pointer: fine) {
+  .card:hover .card__photo img {
+    transform: scale(1.03);
+  }
+
+  .card--sin-stock .card__consultar:hover {
+    background: var(--color-ivory);
+    color: var(--color-bg);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .card__photo img,
+  .card__consultar {
+    transition: none;
+  }
+
+  .card:hover .card__photo img {
+    transform: none;
+  }
+}
+
+/* WhatsApp buttons (top bar and cards): on hover they shine. A halo of ivory light turns on around
+   them and a streak of light crosses them once, like light on a glossy sticker. Only with a real
+   pointer; with reduced motion the halo stays and the streak does not run. */
+
+.header__consultar,
+.card__consultar {
+  position: relative;
+  overflow: hidden;
+}
+
+.header__consultar::before,
+.card__consultar::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(
+    105deg,
+    transparent 30%,
+    rgb(255 255 255 / 0.85) 50%,
+    transparent 70%
+  );
+  transform: translateX(-120%);
+  pointer-events: none;
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .header__consultar,
+  .card__consultar {
+    transition:
+      background-color 150ms ease-out,
+      color 150ms ease-out,
+      box-shadow 250ms ease-out;
+  }
+
+  .header__consultar:hover,
+  .card__consultar:hover {
+    box-shadow:
+      0 0 14px rgb(247 241 232 / 0.55),
+      0 0 40px rgb(247 241 232 / 0.25);
+  }
+
+  /* The top bar button sits 10px under the edge of the window: a shorter halo that leans down and
+     to the sides, so the window edge does not cut it straight. */
+  .header__consultar:hover {
+    box-shadow:
+      0 0 8px rgb(247 241 232 / 0.55),
+      0 10px 28px -6px rgb(247 241 232 / 0.35);
+  }
+
+  .header__consultar:hover::before,
+  .card__consultar:hover::before {
+    transform: translateX(120%);
+    transition: transform 650ms cubic-bezier(0.2, 0.8, 0.2, 1);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .header__consultar:hover::before,
+  .card__consultar:hover::before {
+    transform: translateX(-120%);
+    transition: none;
+  }
+}
+
+/* Entrance: one moment, on every load. The title, then the cards in order (--i), each rising 8px.
+   Only opacity and transform. With reduced motion everything just appears. */
+
+@keyframes entrar {
+  from {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+}
+
+/* Title: the two lines slide in from opposite sides and meet in place, "CAMISETAS" from the left
+   and "DE FUTBOL" from the right. The page cuts them at its edges (#root), so no side scroll.
+   The fade runs on its own, evenly from 0 to full over the whole entrance, so it is seen. */
+@keyframes desde-izquierda {
+  from {
+    transform: translateX(-30vw);
+  }
+}
+
+@keyframes desde-derecha {
+  from {
+    transform: translateX(30vw);
+  }
+}
+
+@keyframes aparecer {
+  from {
+    opacity: 0;
+  }
+}
+
+.portada__linea--arriba {
+  animation:
+    desde-izquierda 600ms cubic-bezier(0.16, 1, 0.3, 1) both,
+    aparecer 600ms linear both;
+}
+
+.portada__linea--abajo {
+  animation:
+    desde-derecha 600ms cubic-bezier(0.16, 1, 0.3, 1) both,
+    aparecer 600ms linear both;
+}
+
+.catalogo__grid > li {
+  animation: entrar 360ms cubic-bezier(0.16, 1, 0.3, 1) both;
+  /* 40ms between cards, capped at the 8th, so a long catalog never waits. */
+  animation-delay: calc(80ms + min(var(--i, 0), 8) * 40ms);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .portada__linea,
+  .fondo-n__capa,
+  .catalogo__grid > li {
+    animation: none;
+  }
+}
+
+/* Page background: the logo's "N" deformed and blurred, with a faint grain (FondoN.jsx).
+   Fixed behind the screen and never animated. */
+
+.fondo-n {
+  position: fixed;
+  /* Half a screen taller than the screen (a quarter above, a quarter below): when the page bounces
+     past its end, the bounce still shows "N" instead of the edge of the background. */
+  inset: -25vh 0;
+  z-index: 0;
+  overflow: hidden;
+  pointer-events: none;
+}
+
+.fondo-n__defs {
+  position: absolute;
+}
+
+.fondo-n__capa {
+  position: absolute;
+  inset: -5%;
+  /* The "N" are drawn after the title's entrance (FondoN.jsx): they fade in instead of popping. */
+  animation: aparecer 900ms ease-out both;
+}
+
+.fondo-n__capa--chica {
+  filter: blur(3px);
+}
+
+.fondo-n__capa--grande {
+  inset: -10%;
+  filter: blur(12px);
+}
+
+.fondo-n__n {
+  position: absolute;
+  display: block;
+  height: auto;
+  /* Liquid look on each "N", not on the whole layer: Safari draws nothing when an SVG filter
+     covers a layer as big as the screen. */
+  filter: url(#fondo-n-liquido);
+}
+
+/* Barely there: 4% of a fine white noise. */
+.fondo-n__grano {
+  position: absolute;
+  inset: 0;
+  opacity: 0.04;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='240' height='240'%3E%3Cfilter id='g'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 1 0 0 0 0 1 0 0 0 0 1 0 0 0 1.6 -0.55'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23g)'/%3E%3C/svg%3E");
+  background-size: 240px;
+}
+
+/* A phone shows fewer small "N" and its own set of huge ones. */
+@media (max-width: 899px) {
+  .fondo-n__capa--chica .fondo-n__n:nth-child(n + 136),
+  .fondo-n__gigante--desktop {
+    display: none;
+  }
+}
+
+@media (min-width: 900px) {
+  .fondo-n__gigante--celular {
+    display: none;
+  }
 }
