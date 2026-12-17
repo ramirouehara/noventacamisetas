@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest'
-import { desdeProductoDelCrm, ordenarCatalogo } from './articulos.rules.js'
+import { desdeProductoDelCrm, equipoDe, listarEquipos, ordenarCatalogo } from './articulos.rules.js'
 
 const articulo = (nombre, { disponible = true, creado_en, baja_en = null }) => ({
   nombre,
@@ -98,5 +98,61 @@ describe('desdeProductoDelCrm (R8)', () => {
 
     expect(articulo).not.toHaveProperty('custo_cents')
     expect(articulo).not.toHaveProperty('preco_cents')
+  })
+})
+
+const camiseta = (equipo, { disponible = true } = {}) => ({ equipo, disponible })
+
+describe('equipoDe (R12)', () => {
+  it('is the team as the owner typed it, without surrounding spaces', () => {
+    expect(equipoDe(camiseta(' Boca '))).toBe('Boca')
+  })
+
+  it('is "Otros" when the shirt has no team', () => {
+    expect(equipoDe(camiseta(null))).toBe('Otros')
+    expect(equipoDe(camiseta(''))).toBe('Otros')
+    expect(equipoDe(camiseta('   '))).toBe('Otros')
+  })
+})
+
+describe('listarEquipos (R12)', () => {
+  it('lists each team once, whatever its case or spaces', () => {
+    const articulos = [camiseta('Boca'), camiseta('boca'), camiseta(' Boca ')]
+
+    expect(listarEquipos(articulos)).toEqual(['Boca'])
+  })
+
+  it('names a team with the spelling most of its shirts use', () => {
+    const articulos = [camiseta('boca'), camiseta('Boca'), camiseta('Boca')]
+
+    expect(listarEquipos(articulos)).toEqual(['Boca'])
+  })
+
+  it('breaks a spelling tie with the first shirt in catalog order', () => {
+    const articulos = [camiseta('river'), camiseta('River')]
+
+    expect(listarEquipos(articulos)).toEqual(['river'])
+  })
+
+  it('sorts the teams alphabetically', () => {
+    const articulos = [camiseta('River'), camiseta('Boca'), camiseta('Atlético Madrid')]
+
+    expect(listarEquipos(articulos)).toEqual(['Atlético Madrid', 'Boca', 'River'])
+  })
+
+  it('puts "Otros" last for the shirts without a team', () => {
+    const articulos = [camiseta(null), camiseta('River'), camiseta(''), camiseta('Boca')]
+
+    expect(listarEquipos(articulos)).toEqual(['Boca', 'River', 'Otros'])
+  })
+
+  it('lists a team even when all its shirts are out of stock', () => {
+    const articulos = [camiseta('Boca'), camiseta('Chelsea', { disponible: false })]
+
+    expect(listarEquipos(articulos)).toEqual(['Boca', 'Chelsea'])
+  })
+
+  it('is empty for an empty catalog', () => {
+    expect(listarEquipos([])).toEqual([])
   })
 })

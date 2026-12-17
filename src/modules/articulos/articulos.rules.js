@@ -25,3 +25,32 @@ export function desdeProductoDelCrm(producto) {
     baja_en: null,
   }
 }
+
+const OTROS = 'Otros'
+
+const claveDe = (nombre) => nombre.toLocaleLowerCase('es')
+
+// R12: a shirt's team is its CRM category without surrounding spaces; "Otros" when it has none.
+export function equipoDe(articulo) {
+  return articulo.equipo?.trim() || OTROS
+}
+
+// The spelling used most; on a tie, the first one seen (strict > keeps the earlier one).
+const masUsada = (escrituras) =>
+  [...escrituras].reduce((ganadora, actual) => (actual[1] > ganadora[1] ? actual : ganadora))[0]
+
+// R12: one entry per team whatever its case or spaces, named with its most used spelling,
+// sorted alphabetically, with "Otros" last when some shirt has no team.
+export function listarEquipos(articulos) {
+  const equipos = new Map()
+  for (const articulo of articulos) {
+    const nombre = equipoDe(articulo)
+    const escrituras = equipos.get(claveDe(nombre)) ?? new Map()
+    escrituras.set(nombre, (escrituras.get(nombre) ?? 0) + 1)
+    equipos.set(claveDe(nombre), escrituras)
+  }
+
+  const hayOtros = equipos.delete(claveDe(OTROS))
+  const nombres = [...equipos.values()].map(masUsada).sort((a, b) => a.localeCompare(b, 'es'))
+  return hayOtros ? [...nombres, OTROS] : nombres
+}
