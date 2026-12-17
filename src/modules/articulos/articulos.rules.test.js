@@ -132,6 +132,13 @@ describe('listarEquipos (R12)', () => {
     expect(listarEquipos(articulos)).toEqual(['Boca Juniors'])
   })
 
+  it('lists one team when the same accent is stored in two ways', () => {
+    const tildeJunta = 'Atl\u00e9tico'
+    const tildeAparte = 'Atle\u0301tico'
+
+    expect(listarEquipos([camiseta(tildeJunta), camiseta(tildeAparte)])).toEqual([tildeJunta])
+  })
+
   it('joins a category typed as "otros" with the shirts without a team', () => {
     const articulos = [camiseta(null), camiseta('otros'), camiseta('OTROS'), camiseta('Boca')]
 

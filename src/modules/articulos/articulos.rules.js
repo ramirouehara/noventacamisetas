@@ -31,8 +31,9 @@ const OTROS = 'Otros'
 const claveDe = (nombre) => nombre.toLocaleLowerCase('es')
 
 // R12: a shirt's team is its CRM category without extra spaces; "Otros" when it has none.
+// NFC stores an accented letter one single way, so a pasted "é" equals a typed one.
 export function equipoDe(articulo) {
-  return articulo.equipo?.trim().replace(/\s+/g, ' ') || OTROS
+  return articulo.equipo?.normalize('NFC').trim().replace(/\s+/g, ' ') || OTROS
 }
 
 // The spelling used most; on a tie, the first one seen (strict > keeps the earlier one).
