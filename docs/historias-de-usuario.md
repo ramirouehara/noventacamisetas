@@ -26,16 +26,25 @@
 | HU01 | Ver el catálogo de artículos | 1 | 950 Must | HT02 |
 | HU02 | Consultar un artículo por WhatsApp | 1 | 930 Must | HU01 |
 | HU07 | Ver en la página el catálogo del CRM | ⚠️ | 900 Must | HU01, CRM en un servidor público |
+| HU11 | Ver las camisetas por equipo | 1 | 850 Must | HU07 |
+| HU10 | Usar pesos argentinos en el CRM | 0,5 | 800 Must | fork del CRM |
+| HU12 | Registrar una venta en el CRM | 2 | 780 Must | HU10, módulo Financiero del CRM |
+| HU14 | Ver los resultados del mes en el CRM | 1,5 | 750 Must | HU12 |
 | HU08 | Ver el catálogo con la identidad de la marca | 1 | 600 Should | HU01, HU02 |
+| HU13 | Registrar una compra al proveedor en el CRM | 1 | 600 Should | HU12 |
+| HU15 | Registrar devoluciones en el CRM | 1,5 | 580 Should | HU12, HU13 |
 | HU09 | Ver el catálogo con la estructura de una tienda | 1 | 550 Should | HU08 |
 | HU06 | Buscar artículos por nombre | 0,5 | 400 Could | HU01 |
 | HU03 | Iniciar sesión como dueño | — | Won't | el dueño edita en el CRM |
 | HU04 | Cargar un artículo con nombre e imagen | — | Won't | el dueño edita en el CRM |
 | HU05 | Marcar sin stock, editar y dar de baja | — | Won't | el dueño edita en el CRM |
 | — | Carrito y pagos online | — | Won't | la venta es por WhatsApp |
-| — | Precios, talles y categorías | — | ⚠️ | pendiente con el cliente |
+| — | Talles | — | Won't | el stock se controla por camiseta, sin talles (cliente, 16/12/2026) |
+| — | Precios en la página | — | ⚠️ | pendiente con el cliente |
 
 **Totales**: Must 3,5 días + HU07 (⚠️ se estima cuando se decida cómo lee del CRM) · Should 2 · Could 0,5.
+Pedido del cliente del 16/12/2026 (categorías, pesos, ventas y resultados): Must 5 días (HU10, HU11,
+HU12, HU14) · Should 2,5 (HU13, HU15).
 
 ---
 
@@ -180,7 +189,7 @@ y página en la Mac); el servidor hace falta para publicarla.
 
 **TDD**: no hay reglas de negocio nuevas. La R9 (resumen de la portada) deja de usarse y se borra.
 
-**Fuera de esta historia**: filtros por equipo o categoría del CRM (va en otra historia), carrito (Won't), precios y talles, franja de cierre, búsqueda (HU06).
+**Fuera de esta historia**: filtros por equipo o categoría del CRM (van en la HU11), carrito (Won't), precios y talles, franja de cierre, búsqueda (HU06).
 
 ### HU03 · Iniciar sesión como dueño
 **Estado**: Won't (15/12/2026): el dueño edita el catálogo en el CRM, la página no tiene login.
@@ -253,4 +262,194 @@ y página en la Mac); el servidor hace falta para publicarla.
 
 **TDD**: buscar por nombre ignorando mayúsculas y tildes (`buscarPorNombre`).
 
-**Fuera de esta historia**: filtros por categoría o talle.
+**Fuera de esta historia**: filtrar por equipo (HU11); talles (Won't).
+
+---
+
+## Pedido del cliente del 16/12/2026
+
+El dueño atiende el WhatsApp a mano, sin agente de IA (en el CRM no se crea ningún agente). Pidió:
+camisetas por equipo en la página, y en el CRM registrar ventas y compras y ver cuánto gana. El stock
+se controla por camiseta, sin talles. Lo del CRM se hace en el fork como **agregado** (tablas, rutas y
+pantallas nuevas, sin modificar las del autor) para que traer sus actualizaciones no genere conflictos.
+
+**Caja no es ganancia**: comprar mercadería saca plata de la caja pero no es pérdida; la ganancia de una
+camiseta se calcula recién cuando se vende (precio menos el costo guardado en esa venta).
+
+### HU10 · Usar pesos argentinos en el CRM
+**Como** dueño **quiero** que el CRM use pesos argentinos **para** ver precios, ventas y gastos en la
+moneda en que vendo.
+**Estimación**: 0,5 · **Prioridad**: 800 Must · **Depende de**: fork del CRM
+
+**Slice**: fork: `ARS` en la lista de monedas del CRM (`lib/money.ts`) con el formato argentino · la
+organización Noventa y sus productos pasan a pesos.
+
+**Pruebas de aceptación**
+- Donde el CRM deja elegir la moneda, aparece el peso argentino (ARS).
+- Un producto de 50.000 pesos se ve `$ 50.000,00`.
+- Las monedas que ya existían (BRL, EUR, MXN, USD, AOA) se siguen viendo igual.
+- Lo que ya estaba guardado en otra moneda no cambia solo.
+
+**TDD**: R11, formato de pesos: `formatCents(5000000, "ARS")` da `$ 50.000,00`.
+
+**Fuera de esta historia**: convertir montos entre monedas o la cotización del dólar; cambiar la moneda
+de lo ya guardado; mostrar precios en la página.
+
+**Plan**: es el único cambio en un archivo del autor (una línea en `lib/money.ts` más sus tests). Como le
+sirve a cualquiera en Argentina, se le propone también como PR al repo original. Cierra el issue #20.
+
+### HU11 · Ver las camisetas por equipo
+**Como** visitante **quiero** ver las camisetas agrupadas por equipo **para** encontrar rápido las de mi
+club.
+**Estimación**: 1 · **Prioridad**: 850 Must · **Depende de**: HU07
+
+**Slice**: fork: `GET /api/v1/vitrine` devuelve también la categoría (con su test) · el servicio la pasa
+como `equipo` · `articulos.rules.js` (R12, R13) · botones de equipo arriba de la grilla del Catálogo.
+
+**Pruebas de aceptación**
+- El dueño escribe "Boca" en la categoría de una camiseta en el CRM: en la página aparece el botón
+  "Boca", y al tocarlo se ven solo las camisetas de Boca.
+- Al entrar está elegido "Todos", que muestra todo el catálogo en el orden de siempre (R1).
+- "Boca", "boca" y " Boca " son el mismo equipo: un solo botón.
+- Los botones van en orden alfabético; las camisetas sin categoría van en "Otros", al final.
+- Un equipo con todas sus camisetas sin stock igual tiene botón; sus camisetas se ven con "Sin stock".
+- Con un solo equipo o ninguno, no se muestran los botones.
+- En el celular los botones se deslizan de costado sin que la página tenga scroll horizontal.
+- La respuesta del servicio sigue sin traer precio ni costo.
+
+**TDD**: R12, a qué equipo pertenece una camiseta y la lista de equipos (`listarEquipos`); R13, filtrar
+por equipo (`filtrarPorEquipo`).
+
+**Fuera de esta historia**: talles (Won't); precios; filtrar por marca; búsqueda (HU06); guardar el equipo
+elegido en el link; editar categorías desde la página.
+
+### HU12 · Registrar una venta en el CRM
+**Como** dueño **quiero** registrar en el CRM cada venta que cierro por WhatsApp **para** que el stock
+baje solo y la plata quede anotada como ingreso.
+**Estimación**: 2 · **Prioridad**: 780 Must · **Depende de**: HU10, módulo Financiero del CRM
+
+**Slice**: fork: tabla propia de ventas de productos (migración nueva) · rutas para registrar y anular ·
+botón "Registrar venta" en Productos.
+
+**Pruebas de aceptación**
+- El dueño registra 2 camisetas de Boca a $ 50.000 pagadas por transferencia: el stock de Boca baja 2 y
+  en la caja entra un ingreso de $ 100.000 con la descripción de la venta.
+- El precio aparece cargado con el del producto y se puede cambiar (por ejemplo, un descuento).
+- Si el producto controla stock, no deja vender más de lo que hay: "Solo quedan 3 unidades."
+- Si el stock llega a 0, la página pública la muestra con "Sin stock".
+- Se puede elegir el contacto de WhatsApp que compró (opcional).
+- Cada venta guarda el costo del producto en ese momento: si después cambia el costo, la venta no cambia.
+- Anular una venta pide un motivo: el stock vuelve y en la caja queda un movimiento que compensa el
+  ingreso. La venta no se borra, queda como anulada.
+- Un usuario de solo lectura no puede registrar ni anular ventas.
+
+**TDD**: R14, calcular la venta (`calcularVenta`): total = cantidad × precio, costo guardado, no vender
+sin stock; R15, anular una venta: el stock vuelve y la caja se compensa.
+
+**Fuera de esta historia**: varios productos distintos en una misma venta (se registran por separado);
+talles; facturación; cobrar online; comisiones; envíos.
+
+**Plan**: antes de programar, ver cómo arma el módulo Financiero sus movimientos de caja (cuentas, formas
+de pago, categorías) para reusarlo en vez de reescribirlo, y publicarlo en el issue.
+
+### HU13 · Registrar una compra al proveedor en el CRM
+**Como** dueño **quiero** registrar lo que le compro al proveedor **para** que el stock suba y el pago
+quede anotado como egreso.
+**Estimación**: 1 · **Prioridad**: 600 Should · **Depende de**: HU12
+
+**Slice**: fork: compras en la misma tabla propia o una nueva · botón "Registrar compra" en Productos.
+
+**Pruebas de aceptación**
+- El dueño registra 20 camisetas de Boca a $ 30.000 cada una al proveedor "Textil Sur": el stock sube 20
+  y en la caja sale un egreso de $ 600.000 con la categoría "Compra de mercadería".
+- El costo del producto pasa a ser el **costo promedio** de todo lo que hay en stock. Ejemplo: tenía
+  5 de Boca a $ 30.000 y compra 20 a $ 35.000: (5 × 30.000 + 20 × 35.000) ÷ 25 = $ 34.000. Si el stock
+  estaba en 0, el costo es el de la compra.
+- Anular una compra sirve para corregir un error de carga; lo recomendable es registrar cada compra
+  bien en el momento en que se hace. Cada compra guarda el costo que tenía el producto antes de ella.
+- Solo se puede anular la **última** compra de cada producto. Si hay una más nueva, no deja: "Primero
+  anulá la compra más nueva de este producto."
+- Al anular, el stock baja, la caja se compensa y el costo vuelve al guardado. Ejemplo: tenía 5 a
+  $ 30.000, carga por error 20 a $ 35.000 (costo $ 34.000), vende 3 y anula: quedan 2 a $ 30.000.
+- Si el stock quedara negativo no deja: "No se puede anular: ya se vendieron unidades de esta compra."
+- El proveedor se escribe como texto.
+
+**TDD**: R16, calcular la compra (`calcularCompra`): total, stock nuevo y costo promedio nuevo; al
+anular, solo la última compra, y el costo vuelve al que guardó.
+
+**Fuera de esta historia**: ficha de proveedores; deudas o pagos en cuotas; costear por la compra más
+vieja (PEPS).
+
+### HU14 · Ver los resultados del mes en el CRM
+**Como** dueño **quiero** ver cuánto vendí, cuánto gané y cuánto gasté cada mes **para** saber si el
+negocio funciona.
+**Estimación**: 1,5 · **Prioridad**: 750 Must · **Depende de**: HU12
+
+**Slice**: fork: pantalla "Resultados" que lee las ventas (HU12) y los movimientos de caja.
+
+**Pruebas de aceptación**
+- Para el mes elegido muestra: ventas, costo de lo vendido, ganancia bruta, otros gastos y resultado.
+  Ejemplo: vendió 2 de Boca a $ 50.000 con costo $ 30.000 y gastó $ 10.000 en envíos: ventas
+  $ 100.000, costo $ 60.000, ganancia bruta $ 40.000, gastos $ 10.000, resultado $ 30.000.
+- Si el resultado es negativo se muestra como pérdida.
+- Las compras de mercadería (HU13) no cuentan como gasto del mes: ya están en el costo de lo vendido.
+- Las ventas anuladas no cuentan.
+- Por producto: unidades vendidas, ventas y ganancia, de mayor a menor ganancia.
+- Stock: unidades que quedan y cuánto valen al costo.
+- Solo lo ven los usuarios con rol Gerente o Administrador.
+
+**TDD**: R17, resultado del mes (`resultadoDelMes`); R18, ganancia por producto.
+
+**Fuera de esta historia**: gráficos; comparar meses; exportar a Excel; impuestos; proyecciones.
+
+### HU15 · Registrar devoluciones en el CRM
+**Como** dueño **quiero** registrar las devoluciones de clientes y las que le hago al proveedor **para**
+que el stock y la caja queden bien.
+**Estimación**: 1,5 · **Prioridad**: 580 Should · **Depende de**: HU12, HU13
+
+**Slice**: fork: devoluciones ligadas a la venta o a la compra (tabla propia) · botón "Registrar
+devolución" en la venta y en la compra.
+
+**Pruebas de aceptación**
+- Devolver no es anular: anular corrige un error de carga; la devolución pasó de verdad, en otra
+  fecha, y queda registrada.
+- **Cambios**: un cambio por otra camiseta se registra como una devolución y después una venta nueva (si
+  es con un cliente) o una compra nueva (si es con el proveedor). No hay una pantalla aparte de cambios.
+
+*Devolución de un cliente*
+- Se parte de la venta: el cliente devuelve 1 de las 2 de Boca que compró a $ 50.000. El stock sube 1
+  con el motivo "Devolución" y en la caja sale un egreso de $ 50.000 con la categoría "Devolución a
+  cliente".
+- La plata a devolver aparece cargada con lo que pagó y se puede cambiar (por ejemplo, si no se le
+  devuelve el envío).
+- No deja devolver más de lo que se vendió, contando devoluciones anteriores: "De esta venta solo
+  queda 1 unidad para devolver."
+- La camiseta vuelve con el costo guardado en la venta y el costo promedio se recalcula como en una
+  compra. Ejemplo: quedan 4 a $ 35.000 y vuelve 1 vendida a costo $ 30.000:
+  (4 × 35.000 + 1 × 30.000) ÷ 5 = $ 34.000.
+- En los resultados (HU14) la devolución cuenta en el mes en que se hace: resta la venta, el costo y
+  las unidades de ese producto.
+
+*Devolución al proveedor*
+- Se parte de la compra: el dueño le devuelve a "Textil Sur" 3 de las 20 de Boca que le compró a
+  $ 30.000. El stock baja 3 con el motivo "Devolución" y en la caja entra un ingreso de $ 90.000 con la
+  categoría "Devolución de proveedor".
+- La plata aparece cargada con lo que se pagó y se puede cambiar.
+- No deja devolver más de lo que se compró ni más de lo que hay en stock: "Solo hay 2 unidades en
+  stock."
+- Las camisetas salen al costo promedio, así que el costo promedio no cambia.
+- No cuenta en los resultados (HU14), igual que las compras.
+- Ejemplo de cambio: le devuelve 3 falladas y el proveedor le manda 3 nuevas; registra la devolución
+  (entra $ 90.000) y una compra de 3 a $ 30.000 (sale $ 90.000). La caja queda igual y el stock también.
+
+*Las dos*
+- Si fue un error de carga se puede anular, con el mismo criterio que una compra (HU13): solo la última
+  del producto y el costo vuelve al que tenía antes.
+- Un usuario de solo lectura no puede registrar ni anular devoluciones.
+
+**TDD**: R19, calcular la devolución (`calcularDevolucion`): unidades que quedan para devolver, monto,
+stock y costo promedio nuevo, para clientes y para el proveedor; R20, el resultado del mes resta las
+devoluciones de clientes.
+
+**Fuera de esta historia**: una pantalla de cambios; camisetas falladas que no vuelven al stock; notas
+de crédito.
