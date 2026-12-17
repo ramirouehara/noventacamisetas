@@ -55,3 +55,12 @@ export function listarEquipos(articulos) {
   const nombres = [...equipos.values()].map(masUsada).sort((a, b) => a.localeCompare(b, 'es'))
   return hayOtros ? [...nombres, OTROS] : nombres
 }
+
+// R13: the shirts of one team, keeping their order. No team chosen ("Todos") keeps them all.
+// Both sides go through equipoDe, so case, spaces and accents match the buttons of R12.
+export function filtrarPorEquipo(articulos, equipo) {
+  if (!equipo) return articulos
+
+  const elegido = claveDe(equipoDe({ equipo }))
+  return articulos.filter((articulo) => claveDe(equipoDe(articulo)) === elegido)
+}

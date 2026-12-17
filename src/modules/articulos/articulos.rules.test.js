@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest'
-import { desdeProductoDelCrm, equipoDe, listarEquipos, ordenarCatalogo } from './articulos.rules.js'
+import { desdeProductoDelCrm, equipoDe, filtrarPorEquipo, listarEquipos, ordenarCatalogo } from './articulos.rules.js'
 
 const articulo = (nombre, { disponible = true, creado_en, baja_en = null }) => ({
   nombre,
@@ -177,5 +177,45 @@ describe('listarEquipos (R12)', () => {
 
   it('is empty for an empty catalog', () => {
     expect(listarEquipos([])).toEqual([])
+  })
+})
+
+const camisetaDe = (nombre, equipo, { disponible = true } = {}) => ({ nombre, equipo, disponible })
+
+describe('filtrarPorEquipo (R13)', () => {
+  it('shows every shirt in the same order when no team is chosen', () => {
+    const articulos = [camisetaDe('A', 'River'), camisetaDe('B', 'Boca'), camisetaDe('C', null)]
+
+    expect(nombres(filtrarPorEquipo(articulos, null))).toEqual(['A', 'B', 'C'])
+  })
+
+  it('shows only the shirts of the chosen team, in the same order', () => {
+    const articulos = [camisetaDe('A', 'Boca'), camisetaDe('B', 'River'), camisetaDe('C', 'Boca')]
+
+    expect(nombres(filtrarPorEquipo(articulos, 'Boca'))).toEqual(['A', 'C'])
+  })
+
+  it('matches the team whatever its case, spaces or accents', () => {
+    const articulos = [
+      camisetaDe('A', ' boca '),
+      camisetaDe('B', 'Boca  Juniors'),
+      camisetaDe('C', 'Atle\u0301tico'),
+    ]
+
+    expect(nombres(filtrarPorEquipo(articulos, 'Boca'))).toEqual(['A'])
+    expect(nombres(filtrarPorEquipo(articulos, 'Boca Juniors'))).toEqual(['B'])
+    expect(nombres(filtrarPorEquipo(articulos, 'Atl\u00e9tico'))).toEqual(['C'])
+  })
+
+  it('shows the shirts without a team, or typed as "otros", under "Otros"', () => {
+    const articulos = [camisetaDe('A', null), camisetaDe('B', 'Boca'), camisetaDe('C', 'otros')]
+
+    expect(nombres(filtrarPorEquipo(articulos, 'Otros'))).toEqual(['A', 'C'])
+  })
+
+  it('keeps the out of stock shirts of the chosen team', () => {
+    const articulos = [camisetaDe('A', 'Chelsea', { disponible: false }), camisetaDe('B', 'Boca')]
+
+    expect(filtrarPorEquipo(articulos, 'Chelsea')).toEqual([camisetaDe('A', 'Chelsea', { disponible: false })])
   })
 })
