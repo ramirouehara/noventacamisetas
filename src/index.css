@@ -599,3 +599,153 @@ html {
     display: none;
   }
 }
+
+/* Team panel (HU11): a button above the grid opens a panel over the page, so choosing a team never
+   moves the shirts. From the right on a computer; the whole screen on a phone. */
+
+.equipos {
+  margin: 0 0 16px;
+}
+
+.equipos__abrir {
+  display: inline-flex;
+  align-items: center;
+  gap: 12px;
+  min-height: 44px;
+  padding: 0 14px;
+  border: 1px solid var(--color-ivory);
+  background: var(--color-bg);
+  color: var(--color-ivory);
+  font-family: var(--font-body);
+  font-size: 0.8125rem;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  cursor: pointer;
+}
+
+.equipos__etiqueta {
+  color: var(--color-muted);
+}
+
+.equipos__abrir:focus-visible,
+.equipos__cerrar:focus-visible,
+.equipos__opcion:focus-visible {
+  outline: 2px solid var(--color-ivory);
+  outline-offset: 3px;
+}
+
+/* Above the sticky top bar (z-index 10). */
+.equipos__fondo {
+  position: fixed;
+  inset: 0;
+  z-index: 20;
+  background: rgb(10 10 10 / 0.72);
+}
+
+.equipos__panel {
+  position: fixed;
+  top: 0;
+  right: 0;
+  bottom: 0;
+  z-index: 21;
+  display: flex;
+  flex-direction: column;
+  width: min(420px, 100%);
+  background: var(--color-bg);
+  border-left: 1px solid var(--color-line);
+  box-shadow: -24px 0 60px rgb(0 0 0 / 0.6);
+}
+
+.equipos__cabecera {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  padding: 16px 16px 16px 24px;
+  border-bottom: 1px solid var(--color-line);
+}
+
+.equipos__titulo {
+  margin: 0;
+  font-family: var(--font-display);
+  font-size: 1.25rem;
+  font-weight: 600;
+  letter-spacing: -0.01em;
+  text-transform: uppercase;
+}
+
+.equipos__cerrar {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 44px;
+  height: 44px;
+  border: 1px solid var(--color-line);
+  background: transparent;
+  color: var(--color-ivory);
+  cursor: pointer;
+}
+
+/* Many teams: the list scrolls inside the panel, never the page behind it. */
+.equipos__lista {
+  flex: 1 1 auto;
+  min-height: 0;
+  margin: 0;
+  padding: 8px 0;
+  list-style: none;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+}
+
+.equipos__opcion {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  width: 100%;
+  min-height: 56px;
+  padding: 6px 24px;
+  border: 0;
+  background: transparent;
+  color: #6f6a63;
+  font-family: var(--font-display);
+  font-size: 2.125rem;
+  font-weight: 900;
+  letter-spacing: -0.03em;
+  line-height: 0.95;
+  text-align: left;
+  text-transform: uppercase;
+  cursor: pointer;
+}
+
+/* The chosen team: ivory, with a small square before it. */
+.equipos__opcion::before {
+  content: '';
+  flex-shrink: 0;
+  width: 10px;
+  height: 10px;
+}
+
+.equipos__opcion[aria-pressed='true'] {
+  color: var(--color-ivory);
+}
+
+.equipos__opcion[aria-pressed='true']::before {
+  background: var(--color-ivory);
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .equipos__opcion:hover {
+    color: var(--color-ivory);
+  }
+}
+
+@media (max-width: 599px) {
+  .equipos__panel {
+    border-left: 0;
+  }
+
+  .equipos__opcion {
+    font-size: 1.875rem;
+  }
+}

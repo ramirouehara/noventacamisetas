@@ -304,17 +304,24 @@ club.
 **Estimación**: 1 · **Prioridad**: 850 Must · **Depende de**: HU07
 
 **Slice**: fork: `GET /api/v1/vitrine` devuelve también la categoría (con su test) · el servicio la pasa
-como `equipo` · `articulos.rules.js` (R12, R13) · botones de equipo arriba de la grilla del Catálogo.
+como `equipo` · `articulos.rules.js` (R12, R13) · panel de equipos en el Catálogo.
 
 **Pruebas de aceptación**
-- El dueño escribe "Boca" en la categoría de una camiseta en el CRM: en la página aparece el botón
-  "Boca", y al tocarlo se ven solo las camisetas de Boca.
+- El dueño escribe "Boca" en la categoría de una camiseta en el CRM: en la página aparece "Boca" en el
+  panel de equipos, y al elegirlo se ven solo las camisetas de Boca.
+- Arriba de la grilla hay un botón "Equipo: Todos". Al tocarlo se abre un panel encima de la página con la
+  lista de equipos, sin correr las camisetas de lugar.
+- Al elegir un equipo el panel se cierra, el botón dice su nombre ("Equipo: Boca") y se ven solo sus
+  camisetas. El panel también se cierra con la cruz o tocando afuera, sin cambiar lo elegido.
 - Al entrar está elegido "Todos", que muestra todo el catálogo en el orden de siempre (R1).
-- "Boca", "boca" y " Boca " son el mismo equipo: un solo botón.
-- Los botones van en orden alfabético; las camisetas sin categoría van en "Otros", al final.
-- Un equipo con todas sus camisetas sin stock igual tiene botón; sus camisetas se ven con "Sin stock".
-- Con un solo equipo o ninguno, no se muestran los botones.
-- En el celular los botones se deslizan de costado sin que la página tenga scroll horizontal.
+- "Boca", "boca" y " Boca " son el mismo equipo: aparece una sola vez en la lista.
+- La lista va en orden alfabético después de "Todos"; las camisetas sin categoría van en "Otros", al
+  final.
+- Un equipo con todas sus camisetas sin stock igual aparece en la lista; sus camisetas se ven con "Sin
+  stock".
+- Con un solo equipo o ninguno, no se muestra el botón de equipos.
+- En el celular el panel ocupa toda la pantalla y, si hay muchos equipos, la lista se desliza hacia abajo,
+  sin que la página tenga scroll horizontal.
 - La respuesta del servicio sigue sin traer precio ni costo.
 
 **TDD**: R12, a qué equipo pertenece una camiseta y la lista de equipos (`listarEquipos`); R13, filtrar
