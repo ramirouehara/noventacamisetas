@@ -113,3 +113,47 @@ describe('CatalogoView', () => {
     expect(html.split(`href="${armarEnlaceConsulta('5493511234567')}"`)).toHaveLength(2)
   })
 })
+
+// HU11: the team panel. Which team is chosen and whether the panel is open live in the container,
+// so each state is one snapshot here; the clicks themselves are checked in the browser.
+describe('CatalogoView team panel (HU11)', () => {
+  const conEquipos = { status: 'ready', articulos: [boca, chelsea], equipos: ['Boca', 'Chelsea'] }
+  const textoDelBoton = (html) =>
+    html.match(/<button[^>]*class="equipos__abrir"[^>]*>(.*?)<\/button>/)?.[1].replace(/<[^>]+>/g, '')
+  const opciones = (html) =>
+    [...html.matchAll(/class="equipos__opcion" aria-pressed="(true|false)"[^>]*>([^<]*)</g)].map((m) => ({
+      nombre: m[2],
+      elegida: m[1] === 'true',
+    }))
+
+  it('shows the "Equipo: Todos" button above the grid, with the panel closed', () => {
+    const html = render(conEquipos)
+
+    expect(textoDelBoton(html)).toBe('Equipo: Todos')
+    expect(html.indexOf('equipos__abrir')).toBeLessThan(html.indexOf('catalogo__grid'))
+    expect(html).not.toContain('role="dialog"')
+  })
+
+  it.each([[[]], [['Boca']]])('hides the team button with one team or none (%j)', (equipos) => {
+    expect(render({ ...conEquipos, equipos })).not.toContain('equipos__abrir')
+  })
+
+  it('names the chosen team on the button', () => {
+    expect(textoDelBoton(render({ ...conEquipos, equipoElegido: 'Boca' }))).toBe('Equipo: Boca')
+  })
+
+  it('shows the open panel with its title, a close button and "Todos" before the teams', () => {
+    const html = render({ ...conEquipos, panelAbierto: true })
+
+    expect(html).toContain('role="dialog"')
+    expect(html).toContain('Elegí un equipo')
+    expect(html).toContain('aria-label="Cerrar"')
+    expect(opciones(html).map((o) => o.nombre)).toEqual(['Todos', 'Boca', 'Chelsea'])
+  })
+
+  it('marks only the chosen team in the open panel', () => {
+    const html = render({ ...conEquipos, panelAbierto: true, equipoElegido: 'Boca' })
+
+    expect(opciones(html).filter((o) => o.elegida).map((o) => o.nombre)).toEqual(['Boca'])
+  })
+})

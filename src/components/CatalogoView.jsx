@@ -2,6 +2,7 @@ import Header from './Header.jsx'
 import ArticuloCard from './ArticuloCard.jsx'
 import Portada from './Portada.jsx'
 import FondoN from './FondoN.jsx'
+import { BotonEquipos, PanelEquipos } from './PanelEquipos.jsx'
 
 export const EMPTY_MESSAGE = 'Por ahora no hay artículos cargados. Escribinos por WhatsApp.'
 export const ERROR_MESSAGE = 'No pudimos cargar el catálogo. Probá de nuevo en un rato.'
@@ -35,15 +36,33 @@ function Content({ status, articulos, numeroWhatsapp }) {
 }
 
 // Presentational: renders whatever state it receives, so every state can be tested without Supabase.
-export default function CatalogoView({ status, articulos = [], numeroWhatsapp }) {
+export default function CatalogoView({
+  status,
+  articulos = [],
+  numeroWhatsapp,
+  equipos = [],
+  equipoElegido = null,
+  panelAbierto = false,
+  onAbrirEquipos,
+  onCerrarEquipos,
+  onElegirEquipo,
+}) {
   return (
     <>
       <FondoN />
       <Header numeroWhatsapp={numeroWhatsapp} />
       <main className="catalogo">
         <Portada />
+        <BotonEquipos equipos={equipos} equipoElegido={equipoElegido} abierto={panelAbierto} onAbrir={onAbrirEquipos} />
         <Content status={status} articulos={articulos} numeroWhatsapp={numeroWhatsapp} />
       </main>
+      <PanelEquipos
+        equipos={equipos}
+        equipoElegido={equipoElegido}
+        abierto={panelAbierto}
+        onCerrar={onCerrarEquipos}
+        onElegir={onElegirEquipo}
+      />
     </>
   )
 }
