@@ -59,6 +59,7 @@ describe('ordenarCatalogo (R1)', () => {
 const producto = (extra = {}) => ({
   codigo: 'BOCA-24',
   nome: 'Camiseta Boca 2024',
+  categoria: 'Boca',
   controla_estoque: true,
   quantidade: 3,
   foto_url: 'https://crm.test/boca.jpg',
@@ -72,6 +73,7 @@ describe('desdeProductoDelCrm (R8)', () => {
       id: 'BOCA-24',
       codigo: 'BOCA-24',
       nombre: 'Camiseta Boca 2024',
+      equipo: 'Boca',
       imagenUrl: 'https://crm.test/boca.jpg',
       disponible: true,
       creado_en: '2026-12-10T10:00:00Z',
@@ -85,6 +87,10 @@ describe('desdeProductoDelCrm (R8)', () => {
 
   it('is available when it does not track stock, whatever the quantity', () => {
     expect(desdeProductoDelCrm(producto({ controla_estoque: false, quantidade: 0 })).disponible).toBe(true)
+  })
+
+  it('has no team when the product has no category in the CRM', () => {
+    expect(desdeProductoDelCrm(producto({ categoria: null })).equipo).toBeNull()
   })
 
   it('leaves out internal fields such as the cost', () => {

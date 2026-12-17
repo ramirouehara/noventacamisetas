@@ -12,11 +12,13 @@ export function ordenarCatalogo(articulos) {
 
 // R8: a CRM product as a catalog article. The CRM only sends active products.
 // It is available when it does not track stock or its quantity is above 0 (the bot's rule).
+// The team is the CRM category as the owner typed it; R12 cleans it up.
 export function desdeProductoDelCrm(producto) {
   return {
     id: producto.codigo,
     codigo: producto.codigo,
     nombre: producto.nome,
+    equipo: producto.categoria ?? null,
     imagenUrl: producto.foto_url,
     disponible: !producto.controla_estoque || producto.quantidade > 0,
     creado_en: producto.created_at,

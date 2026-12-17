@@ -34,8 +34,8 @@ describe('atenderCatalogo', () => {
   it('returns the public fields of each article, sorted by R1', async () => {
     const fetch = crmQueResponde(200, {
       data: [
-        producto('CHELSEA', { quantidade: 0, created_at: '2026-12-12T10:00:00Z', custo_cents: 900 }),
-        producto('BOCA', { created_at: '2026-12-10T10:00:00Z', preco_cents: 5000 }),
+        producto('CHELSEA', { categoria: 'Chelsea', quantidade: 0, created_at: '2026-12-12T10:00:00Z', custo_cents: 900 }),
+        producto('BOCA', { categoria: 'Boca', created_at: '2026-12-10T10:00:00Z', preco_cents: 5000 }),
       ],
     })
 
@@ -44,8 +44,8 @@ describe('atenderCatalogo', () => {
     expect(respuesta).toEqual({
       status: 200,
       body: [
-        { id: 'BOCA', nombre: 'Camiseta BOCA', disponible: true, imagenUrl: 'https://crm.test/BOCA.jpg' },
-        { id: 'CHELSEA', nombre: 'Camiseta CHELSEA', disponible: false, imagenUrl: 'https://crm.test/CHELSEA.jpg' },
+        { id: 'BOCA', nombre: 'Camiseta BOCA', equipo: 'Boca', disponible: true, imagenUrl: 'https://crm.test/BOCA.jpg' },
+        { id: 'CHELSEA', nombre: 'Camiseta CHELSEA', equipo: 'Chelsea', disponible: false, imagenUrl: 'https://crm.test/CHELSEA.jpg' },
       ],
     })
   })

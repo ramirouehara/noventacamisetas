@@ -21,7 +21,7 @@ export async function atenderCatalogo({ metodo, fetch, crmUrl, crmToken }) {
 
     return {
       status: 200,
-      body: articulos.map(({ id, nombre, disponible, imagenUrl }) => ({ id, nombre, disponible, imagenUrl })),
+      body: articulos.map(({ id, nombre, equipo, disponible, imagenUrl }) => ({ id, nombre, equipo, disponible, imagenUrl })),
     }
   } catch {
     return NO_DISPONIBLE
