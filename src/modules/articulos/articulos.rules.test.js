@@ -108,6 +108,10 @@ describe('equipoDe (R12)', () => {
     expect(equipoDe(camiseta(' Boca '))).toBe('Boca')
   })
 
+  it('counts repeated spaces inside the name as one', () => {
+    expect(equipoDe(camiseta('Boca  Juniors'))).toBe('Boca Juniors')
+  })
+
   it('is "Otros" when the shirt has no team', () => {
     expect(equipoDe(camiseta(null))).toBe('Otros')
     expect(equipoDe(camiseta(''))).toBe('Otros')
@@ -120,6 +124,18 @@ describe('listarEquipos (R12)', () => {
     const articulos = [camiseta('Boca'), camiseta('boca'), camiseta(' Boca ')]
 
     expect(listarEquipos(articulos)).toEqual(['Boca'])
+  })
+
+  it('lists one team when only the spaces inside the name differ', () => {
+    const articulos = [camiseta('Boca Juniors'), camiseta('Boca  Juniors')]
+
+    expect(listarEquipos(articulos)).toEqual(['Boca Juniors'])
+  })
+
+  it('joins a category typed as "otros" with the shirts without a team', () => {
+    const articulos = [camiseta(null), camiseta('otros'), camiseta('OTROS'), camiseta('Boca')]
+
+    expect(listarEquipos(articulos)).toEqual(['Boca', 'Otros'])
   })
 
   it('names a team with the spelling most of its shirts use', () => {

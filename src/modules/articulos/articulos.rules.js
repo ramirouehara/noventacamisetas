@@ -30,9 +30,9 @@ const OTROS = 'Otros'
 
 const claveDe = (nombre) => nombre.toLocaleLowerCase('es')
 
-// R12: a shirt's team is its CRM category without surrounding spaces; "Otros" when it has none.
+// R12: a shirt's team is its CRM category without extra spaces; "Otros" when it has none.
 export function equipoDe(articulo) {
-  return articulo.equipo?.trim() || OTROS
+  return articulo.equipo?.trim().replace(/\s+/g, ' ') || OTROS
 }
 
 // The spelling used most; on a tie, the first one seen (strict > keeps the earlier one).
