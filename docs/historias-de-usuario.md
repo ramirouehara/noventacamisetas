@@ -346,6 +346,7 @@ botón "Registrar venta" en Productos.
 - Si el stock llega a 0, la página pública la muestra con "Sin stock".
 - Se puede elegir el contacto de WhatsApp que compró (opcional).
 - Cada venta guarda el costo del producto en ese momento: si después cambia el costo, la venta no cambia.
+- Un regalo es una venta a $ 0: baja el stock, no pide forma de pago y no anota nada en la caja.
 - Anular una venta pide un motivo: el stock vuelve y en la caja queda un movimiento que compensa el
   ingreso. La venta no se borra, queda como anulada.
 - Un usuario de solo lectura no puede registrar ni anular ventas.
