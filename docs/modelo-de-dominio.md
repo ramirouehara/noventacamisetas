@@ -1,6 +1,7 @@
 # Modelo de dominio — Catálogo Noventa Camisetas
 
-> Versión 3 (18/12/2026). Basada en el pedido del cliente. Suma la venta de productos (HU12).
+> Versión 4 (18/12/2026). Basada en el pedido del cliente. Suma la venta de productos (HU12) y los
+> resultados del mes (HU14).
 > Los puntos marcados con ⚠️ están pendientes de confirmación con el cliente.
 >
 > **Fuente de verdad**: el catálogo se edita en el CRM (DeskcommCRM, tabla `catalog_products`). La
@@ -138,3 +139,5 @@ Gerente o un Administrador.
 | R9 | ~~La portada resume el catálogo: cuántos artículos hay y cuántos tienen stock, en singular o plural (ej. `12 artículos · 9 con stock`, `1 artículo · 1 con stock`). Se calcula, no se guarda.~~ Won't: desde la HU09 la portada no muestra el resumen. | — |
 | R14 | Calcular una venta: total = cantidad × precio unitario, y se guarda el costo del artículo de ese momento. La cantidad es un entero de 1 o más y el precio, de $ 0 o más. Si el artículo controla stock, no se vende más de lo que hay: "Solo quedan 3 unidades." (en singular: "Solo queda 1 unidad."). Un **regalo** es una venta a $ 0: baja el stock y guarda el costo, pero no pide forma de pago ni anota nada en la caja. | CRM: `lib/ventas-de-productos/venta.ts` (`calcularVenta`) + `fn_registrar_venta_de_producto` |
 | R15 | Anular una venta: pide un motivo; vuelve al stock solo lo que la venta restó; en la caja se anota un egreso del mismo monto que compensa el ingreso (un regalo no tiene egreso); la venta no se borra, queda anulada. Una venta anulada no se anula de nuevo. | CRM: `lib/ventas-de-productos/venta.ts` (`calcularAnulacion`) + `fn_anular_venta_de_producto` |
+| R17 | Resultado del mes: ventas − costo de lo vendido = ganancia bruta; ganancia bruta − otros gastos = resultado (ganancia o, si da negativo, pérdida). Cuentan las ventas registradas del mes (no las anuladas), en hora de Argentina; el costo de cada venta es el que se guardó al venderla, y una venta sin costo cargado se cuenta con costo $ 0 y se avisa de qué productos son. Los otros gastos son los egresos manuales y recurrentes de la caja con fecha en el mes, pagados o pendientes; no cuentan las anulaciones de ventas. Se calcula, no se guarda. | CRM: `lib/resultados-del-mes/resultado.ts` (`resultadoDelMes`) |
+| R18 | Ganancia por producto: por cada producto vendido en el mes, unidades, ventas y ganancia (ventas − costo de lo vendido), ordenados de mayor a menor ganancia. Se calcula, no se guarda. | CRM: `lib/resultados-del-mes/resultado.ts` (`gananciaPorProducto`) |
