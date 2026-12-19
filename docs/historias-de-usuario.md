@@ -365,7 +365,8 @@ de pago, categorías) para reusarlo en vez de reescribirlo, y publicarlo en el i
 quede anotado como egreso.
 **Estimación**: 1 · **Prioridad**: 600 Should · **Depende de**: HU12
 
-**Slice**: fork: compras en la misma tabla propia o una nueva · botón "Registrar compra" en Productos.
+**Slice**: fork: tabla propia de compras de productos (migración nueva) · rutas para registrar y anular ·
+botón "Registrar compra" y lista de compras en Productos.
 
 **Pruebas de aceptación**
 - El dueño registra 20 camisetas de Boca a $ 30.000 cada una al proveedor "Textil Sur": el stock sube 20
@@ -380,13 +381,27 @@ quede anotado como egreso.
 - Al anular, el stock baja, la caja se compensa y el costo vuelve al guardado. Ejemplo: tenía 5 a
   $ 30.000, carga por error 20 a $ 35.000 (costo $ 34.000), vende 3 y anula: quedan 2 a $ 30.000.
 - Si el stock quedara negativo no deja: "No se puede anular: ya se vendieron unidades de esta compra."
-- El proveedor se escribe como texto.
+- Para corregir una compra más vieja, primero se anulan las más nuevas de ese producto, de la última hacia
+  atrás, y después se vuelven a cargar bien. Las que se cargan de nuevo quedan en la caja con la fecha de
+  ese día.
+- Anular una compra pide un motivo. La compra no se borra, queda como anulada.
+- El proveedor se escribe como texto y es obligatorio.
+- La compra pide la forma de pago, que indica de qué cuenta sale la plata.
+- Una compra a $ 0 (un regalo del proveedor) sube el stock y baja el costo promedio, pero no pide forma de
+  pago ni anota nada en la caja.
+- Si el producto tiene stock y no tiene costo cargado, no deja: "Antes de registrar la compra, cargá el
+  costo de este producto." Un costo de $ 0 es válido.
+- Si el producto no controla stock, las unidades no cambian y el costo pasa a ser el de esa compra. Para una
+  compra por encargo que todavía no se vendió, conviene activar antes el control de stock.
+- La compra queda en la caja con la fecha de Argentina, aunque se cargue de noche.
+- La lista de compras de cada producto muestra el costo antes y después de cada una.
+- Solo un Gerente o un Administrador ve, registra y anula compras.
 
 **TDD**: R16, calcular la compra (`calcularCompra`): total, stock nuevo y costo promedio nuevo; al
 anular, solo la última compra, y el costo vuelve al que guardó.
 
 **Fuera de esta historia**: ficha de proveedores; deudas o pagos en cuotas; costear por la compra más
-vieja (PEPS).
+vieja (PEPS); devoluciones al proveedor, por ejemplo si se cae un encargo (HU15).
 
 ### HU14 · Ver los resultados del mes en el CRM
 **Como** dueño **quiero** ver cuánto vendí, cuánto gané y cuánto gasté cada mes **para** saber si el
