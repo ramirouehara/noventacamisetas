@@ -1,7 +1,7 @@
 # Modelo de dominio — Catálogo Noventa Camisetas
 
-> Versión 4 (18/12/2026). Basada en el pedido del cliente. Suma la venta de productos (HU12) y los
-> resultados del mes (HU14).
+> Versión 5 (19/12/2026). Basada en el pedido del cliente. Suma la venta de productos (HU12), los
+> resultados del mes (HU14) y la compra al proveedor (HU13).
 > Los puntos marcados con ⚠️ están pendientes de confirmación con el cliente.
 >
 > **Fuente de verdad**: el catálogo se edita en el CRM (DeskcommCRM, tabla `catalog_products`). La
@@ -44,10 +44,25 @@ classDiagram
         creadaEn
     }
 
+    class CompraDeProducto {
+        proveedor
+        cantidad
+        precioUnitario
+        total
+        costoAnterior
+        costoNuevo
+        formaDePago
+        estado
+        motivoDeAnulacion
+        creadaEn
+    }
+
     Duenio "1" --> "*" Articulo : carga y administra en el CRM
     Articulo "1" ..> "1" ConsultaWhatsApp : genera
     Duenio "1" --> "*" VentaDeProducto : registra y anula en el CRM
     Articulo "1" --> "*" VentaDeProducto : se vende en
+    Duenio "1" --> "*" CompraDeProducto : registra y anula en el CRM
+    Articulo "1" --> "*" CompraDeProducto : se compra en
 ```
 
 ## 2. Entidades
@@ -124,6 +139,43 @@ En el CRM es la tabla `catalog_product_sales`. Los montos van en centavos entero
 Quién puede hacer qué: registra cualquier usuario del CRM menos el de solo lectura; anula solo un
 Gerente o un Administrador.
 
+### CompraDeProducto (solo en el CRM)
+Lo que el dueño le compra a un proveedor y anota en el CRM (HU13). Sube el stock, recalcula el costo del
+artículo y anota la plata como egreso en la caja del CRM. Una compra es de un solo artículo. No cuenta como
+gasto en los resultados del mes: ya está en el costo de lo vendido (R17).
+
+| Atributo | Tipo | Regla |
+|---|---|---|
+| `proveedor` | texto | Obligatorio. Se escribe a mano: no hay ficha de proveedores. |
+| `cantidad` | entero | 1 o más. |
+| `precio_unitario` | dinero | Lo que se le pagó al proveedor por cada unidad. $ 0 o más. |
+| `total` | dinero | `cantidad × precio_unitario`. Se calcula al comprar y queda guardado con la compra. |
+| `costo_anterior` | dinero o nulo | El costo del artículo antes de la compra. Al anularla, el costo vuelve a este. |
+| `costo_nuevo` | dinero | El costo del artículo después de la compra (R16). |
+| `forma_de_pago` | referencia o nula | Indica de qué cuenta sale la plata. Una compra a $ 0 no tiene. |
+| `estado` | `registrada` o `anulada` | Nada se borra: la compra anulada queda con su motivo y su fecha. |
+| `motivo_de_anulacion` | texto o nulo | Obligatorio al anular. |
+| `creada_en` | fecha y hora | Generada por la base. |
+
+En el CRM es la tabla `catalog_product_purchases`, con los montos en centavos enteros.
+
+| CRM (`catalog_product_purchases`) | CompraDeProducto |
+|---|---|
+| `product_id` | el artículo |
+| `supplier` | `proveedor` |
+| `quantity` | `cantidad` |
+| `unit_price_cents` | `precio_unitario` |
+| `total_cents` | `total` |
+| `cost_before_cents`, `cost_after_cents` | `costo_anterior` y `costo_nuevo` |
+| `payment_method_id` | `forma_de_pago` |
+| `status` (`registered` / `voided`) | `estado` |
+| `void_reason`, `voided_at` | `motivo_de_anulacion` y la fecha de la anulación |
+| `stock_added` | si la compra sumó stock (para restar solo eso al anular) |
+| `entry_id`, `reversal_entry_id` | el egreso en la caja y el ingreso que lo compensa |
+| `created_at` | `creada_en` |
+
+Quién puede hacer qué: ve, registra y anula compras solo un Gerente o un Administrador.
+
 ## 3. Reglas de negocio
 
 | ID | Regla | Dónde |
@@ -139,5 +191,6 @@ Gerente o un Administrador.
 | R9 | ~~La portada resume el catálogo: cuántos artículos hay y cuántos tienen stock, en singular o plural (ej. `12 artículos · 9 con stock`, `1 artículo · 1 con stock`). Se calcula, no se guarda.~~ Won't: desde la HU09 la portada no muestra el resumen. | — |
 | R14 | Calcular una venta: total = cantidad × precio unitario, y se guarda el costo del artículo de ese momento. La cantidad es un entero de 1 o más y el precio, de $ 0 o más. Si el artículo controla stock, no se vende más de lo que hay: "Solo quedan 3 unidades." (en singular: "Solo queda 1 unidad."). Un **regalo** es una venta a $ 0: baja el stock y guarda el costo, pero no pide forma de pago ni anota nada en la caja. | CRM: `lib/ventas-de-productos/venta.ts` (`calcularVenta`) + `fn_registrar_venta_de_producto` |
 | R15 | Anular una venta: pide un motivo; vuelve al stock solo lo que la venta restó; en la caja se anota un egreso del mismo monto que compensa el ingreso (un regalo no tiene egreso); la venta no se borra, queda anulada. Una venta anulada no se anula de nuevo. | CRM: `lib/ventas-de-productos/venta.ts` (`calcularAnulacion`) + `fn_anular_venta_de_producto` |
+| R16 | Calcular una compra: total = cantidad × precio unitario, stock nuevo = stock + cantidad y costo nuevo = **costo promedio**: (stock × costo + total) ÷ stock nuevo, redondeado al centavo. Con el stock en 0, el costo es el de la compra. Si hay stock sin costo cargado, no deja: "Antes de registrar la compra, cargá el costo de este producto." (un costo de $ 0 es válido). Si el artículo no controla stock, las unidades no cambian y el costo es el precio de esa compra. Una compra a $ 0 no pide forma de pago ni anota nada en la caja. **Anular**: pide un motivo y solo se puede con la última compra registrada de cada artículo; el stock baja lo que la compra sumó, el costo vuelve al que había antes y en la caja se anota un ingreso que compensa el egreso. No deja si el stock quedara negativo. Las ventas ya hechas conservan su costo. | CRM: `lib/compras-de-productos/compra.ts` (`calcularCompra`, `calcularAnulacionDeCompra`) + `fn_registrar_compra_de_producto` y `fn_anular_compra_de_producto` |
 | R17 | Resultado del mes: ventas − costo de lo vendido = ganancia bruta; ganancia bruta − otros gastos = resultado (ganancia o, si da negativo, pérdida). Cuentan las ventas registradas del mes (no las anuladas), en hora de Argentina; el costo de cada venta es el que se guardó al venderla, y una venta sin costo cargado se cuenta con costo $ 0 y se avisa de qué productos son. Los otros gastos son los egresos manuales y recurrentes de la caja con fecha en el mes, pagados o pendientes; no cuentan las anulaciones de ventas. Se calcula, no se guarda. | CRM: `lib/resultados-del-mes/resultado.ts` (`resultadoDelMes`) |
 | R18 | Ganancia por producto: por cada producto vendido en el mes, unidades, ventas y ganancia (ventas − costo de lo vendido), ordenados de mayor a menor ganancia. Se calcula, no se guarda. | CRM: `lib/resultados-del-mes/resultado.ts` (`gananciaPorProducto`) |
