@@ -1,5 +1,13 @@
 import { describe, it, expect } from 'vitest'
-import { desdeProductoDelCrm, equipoDe, filtrarPorEquipo, listarEquipos, ordenarCatalogo } from './articulos.rules.js'
+import {
+  FOTO_DE_REEMPLAZO,
+  desdeProductoDelCrm,
+  equipoDe,
+  filtrarPorEquipo,
+  fotoDe,
+  listarEquipos,
+  ordenarCatalogo,
+} from './articulos.rules.js'
 
 const articulo = (nombre, { disponible = true, creado_en, baja_en = null }) => ({
   nombre,
@@ -217,5 +225,29 @@ describe('filtrarPorEquipo (R13)', () => {
     const articulos = [camisetaDe('A', 'Chelsea', { disponible: false }), camisetaDe('B', 'Boca')]
 
     expect(filtrarPorEquipo(articulos, 'Chelsea')).toEqual([camisetaDe('A', 'Chelsea', { disponible: false })])
+  })
+})
+
+describe('fotoDe (R26)', () => {
+  it('uses the photo loaded in the CRM', () => {
+    expect(fotoDe({ imagenUrl: 'https://crm.test/boca.jpg' })).toEqual({
+      url: 'https://crm.test/boca.jpg',
+      deReemplazo: false,
+    })
+  })
+
+  it('uses the N of Noventa when the shirt has no photo', () => {
+    expect(FOTO_DE_REEMPLAZO).toBe('/logo.png')
+    expect(fotoDe({ imagenUrl: null })).toEqual({ url: FOTO_DE_REEMPLAZO, deReemplazo: true })
+    expect(fotoDe({})).toEqual({ url: FOTO_DE_REEMPLAZO, deReemplazo: true })
+  })
+
+  it('treats an empty or blank photo as no photo', () => {
+    expect(fotoDe({ imagenUrl: '' })).toEqual({ url: FOTO_DE_REEMPLAZO, deReemplazo: true })
+    expect(fotoDe({ imagenUrl: '   ' })).toEqual({ url: FOTO_DE_REEMPLAZO, deReemplazo: true })
+  })
+
+  it('trims the spaces around a photo address', () => {
+    expect(fotoDe({ imagenUrl: '  https://crm.test/boca.jpg ' }).url).toBe('https://crm.test/boca.jpg')
   })
 })

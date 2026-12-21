@@ -42,6 +42,16 @@ describe('CatalogoView', () => {
     expect(html.indexOf(boca.nombre)).toBeLessThan(html.indexOf(chelsea.nombre))
   })
 
+  // R26 (#28): a shirt without a photo is still shown, with the N of Noventa in place of the photo.
+  it('shows the N of Noventa in place of a missing photo, keeping the name as its text', () => {
+    const river = { id: '3', nombre: 'Camiseta River titular', disponible: true, imagenUrl: null }
+    const html = render({ status: 'ready', articulos: [boca, river] })
+
+    expect(html).toContain('<div class="card__photo card__photo--reemplazo"><img src="/logo.png" alt="Camiseta River titular"')
+    expect(html.match(/card__photo--reemplazo/g)).toHaveLength(1)
+    expect(html).toContain('src="https://cdn.test/boca.jpg"')
+  })
+
   it('marks only the out of stock articles with the "Sin stock" label and the dimmed style', () => {
     const html = render({ status: 'ready', articulos: [boca, chelsea] })
 

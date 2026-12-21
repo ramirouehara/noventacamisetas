@@ -26,6 +26,16 @@ export function desdeProductoDelCrm(producto) {
   }
 }
 
+// R26: the N of Noventa, shown in place of a missing photo (the same file as the loading logo).
+export const FOTO_DE_REEMPLAZO = '/logo.png'
+
+// R26: the photo to show. Without a photo loaded in the CRM (missing, empty or blank),
+// the shirt is still shown, with the N of Noventa instead of a broken image.
+export function fotoDe(articulo) {
+  const url = articulo.imagenUrl?.trim()
+  return url ? { url, deReemplazo: false } : { url: FOTO_DE_REEMPLAZO, deReemplazo: true }
+}
+
 const OTROS = 'Otros'
 
 const claveDe = (nombre) => nombre.toLocaleLowerCase('es')
