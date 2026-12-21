@@ -322,6 +322,13 @@ html {
   transition: transform 300ms var(--ease-out);
 }
 
+/* R26: the N of Noventa in place of a missing photo, centered and not stretched. */
+.card__photo--reemplazo img {
+  object-fit: contain;
+  padding: 22%;
+  opacity: 0.35;
+}
+
 .card__badge {
   position: absolute;
   bottom: 8px;

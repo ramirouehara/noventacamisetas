@@ -1,12 +1,23 @@
+import { useState } from 'react'
+import { FOTO_DE_REEMPLAZO, fotoDe } from '../modules/articulos/articulos.rules.js'
 import { armarEnlaceConsulta } from '../modules/whatsapp/whatsapp.rules.js'
 
 export default function ArticuloCard({ articulo, numeroWhatsapp }) {
   const sinStock = !articulo.disponible
+  // R26: a photo that exists but does not load (a broken link) also falls back to the N.
+  const [fallo, setFallo] = useState(false)
+  const foto = fotoDe(articulo)
+  const deReemplazo = foto.deReemplazo || fallo
 
   return (
     <article className={sinStock ? 'card card--sin-stock' : 'card'}>
-      <div className="card__photo">
-        <img src={articulo.imagenUrl} alt={articulo.nombre} loading="lazy" />
+      <div className={deReemplazo ? 'card__photo card__photo--reemplazo' : 'card__photo'}>
+        <img
+          src={deReemplazo ? FOTO_DE_REEMPLAZO : foto.url}
+          alt={articulo.nombre}
+          loading="lazy"
+          onError={deReemplazo ? undefined : () => setFallo(true)}
+        />
         {sinStock && <span className="card__badge">[ Sin stock ]</span>}
       </div>
       <h2 className="card__name">{articulo.nombre}</h2>
